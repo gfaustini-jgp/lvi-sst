@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d1d1f">
+<title>Usuários · SST SP-123</title>
+<style>
+:root{--ink:#1d1d1f;--mut:#6b6b70;--line:#e3e3e6;--bg:#f4f4f6;--c:#1b6e2d;--nc:#c62828}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header.top{position:sticky;top:0;z-index:10;background:var(--ink);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.home{color:#fff;text-decoration:none;font-size:24px;line-height:1;padding:0 2px 3px 0}
+.logo{background:#fff;color:#000;font-weight:800;padding:2px 6px;font-size:13px}
+header.top h1{font-size:15px;margin:0;font-weight:600;flex:1}
+main{max-width:900px;margin:0 auto;padding:14px 16px 40px}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+h2{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+label.f{display:block;font-size:12px;color:var(--mut)}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #cfcfd4;border-radius:8px;padding:8px 9px;margin-top:3px}
+.btn{font:inherit;font-size:14px;border:0;border-radius:8px;padding:9px 14px;background:var(--ink);color:#fff;cursor:pointer}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid #cfcfd4}.btn.sm{font-size:13px;padding:6px 10px}
+.btn:disabled{opacity:.5}
+.u{border-top:1px solid var(--line);padding:12px 0}
+.u:first-child{border-top:0}
+.u .l1{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.u .l1 b{font-size:15px}.u .l1 span{color:var(--mut);font-size:13px;word-break:break-all}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:#ececee;color:var(--mut)}
+.tag.on{background:#e3f4e6;color:var(--c)}.tag.off{background:#fde2e1;color:#a11}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.row label.f{flex:1 1 160px}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);padding-bottom:8px}.chk input{width:auto;margin:0}
+.msg{font-size:13px;margin-top:6px}.msg.ok{color:var(--c)}.msg.er{color:var(--nc)}
+.hint{font-size:12px;color:var(--mut)}
+.login{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.lbox{background:#fff;border-radius:12px;padding:22px 20px;width:100%;max-width:380px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.lbox h2{font-size:17px;margin:10px 0 14px}.lbox .btn{width:100%;margin-top:6px}.lbox label.f{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="index.html" title="Início">‹</a><span class="logo">JGP</span><h1>Usuários · SST SP-123</h1></header>
+
+<main id="app" hidden>
+  <section class="card">
+    <h2>Novo usuário</h2>
+    <form id="fNovo">
+      <div class="grid">
+        <label class="f">Nome completo<input id="nNome" required></label>
+        <label class="f">E-mail<input id="nEmail" type="email" required></label>
+        <label class="f">Papel<select id="nPapel"><option value="inspetor">Inspetor (preenche LVs)</option><option value="consulta">Consulta (só vê o Painel)</option><option value="admin">Administrador</option><option value="executora">Executora (responde às observações)</option></select></label>
+        <label class="f" id="nEmpBox" hidden>Empresa executora<input id="nEmpresa" list="empresas" placeholder="igual ao campo Executora das LVs"></label>
+        <label class="f">Senha provisória (mín. 8)<input id="nSenha" type="text" minlength="8" autocomplete="off" required></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" type="submit" id="nBtn">Cadastrar</button><button class="btn sec" type="button" id="nGerar">Gerar senha</button></div>
+      <p class="msg" id="nMsg"></p>
+      <p class="hint">Executora: o nome da empresa precisa ser igual ao campo “Executora” das inspeções (ex.: Compec Galasso). Ela verá só as inspeções e observações dessa empresa, poderá responder e pedir o encerramento, mas não aplica LV.</p>
+      <p class="hint">O usuário já sai confirmado e ativo. Mande a ele o endereço do site, o e-mail e a senha provisória; ele pode trocar a senha na tela de início (“Trocar minha senha”).</p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Usuários cadastrados <span class="hint" id="tot"></span></h2>
+    <div id="lista"></div>
+  </section>
+  <datalist id="empresas"></datalist>
+</main>
+
+<div class="login" id="login" hidden>
+  <form class="lbox" id="loginForm">
+    <span class="logo">JGP</span>
+    <h2>Usuários · Entrar</h2>
+    <label class="f">E-mail<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label class="f">Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit" id="lBtn">Entrar</button>
+    <p class="hint" id="lMsg"></p>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL = "https://fvmidzcpdtjzddmwwrox.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fUtdkm3BPxgaLMAQfGz40w_imqGqU7x";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "lvsst_auth" } }) : null;
+let EU = null, USERS = [];
+const PAPEIS = [["inspetor","Inspetor"],["consulta","Consulta"],["admin","Administrador"],["executora","Executora"]];
+
+function gerarSenha(){ const c = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const a = new Uint32Array(10); crypto.getRandomValues(a); return [...a].map((n) => c[n % c.length]).join(""); }
+async function chamar(body){
+  const { data, error } = await sb.functions.invoke("gerenciar-usuarios", { body });
+  if (error) { let m = error.message; try { const j = await error.context.json(); if (j?.erro) m = j.erro; } catch {} throw new Error(m); }
+  if (data?.erro) throw new Error(data.erro);
+  return data;
+}
+
+/* ---------- login ---------- */
+async function iniciar(){
+  if (!sb) { $("#login").hidden = false; $("#lMsg").textContent = "Sem conexão. Verifique a internet e recarregue."; return; }
+  const ses = (await sb.auth.getSession()).data.session;
+  if (ses) await entrar(ses.user); else $("#login").hidden = false;
+}
+async function entrar(user){
+  const { data: p } = await sb.from("perfis").select("nome,papel,ativo").eq("id", user.id).maybeSingle();
+  if (!p || p.papel !== "admin" || !p.ativo) { $("#login").hidden = false; $("#lMsg").textContent = "Esta página é só para administradores."; return; }
+  EU = user; $("#login").hidden = true; $("#app").hidden = false; carregar();
+}
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("#lMsg").textContent = "Entrando…";
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lSenha").value });
+  if (error) { $("#lMsg").textContent = /invalid login/i.test(error.message) ? "E-mail ou senha incorretos." : error.message; return; }
+  $("#lMsg").textContent = ""; entrar(data.user);
+});
+
+/* ---------- lista ---------- */
+async function carregar(){
+  const { data: ex } = await sb.from("lvs").select("executora").eq("teste", false).limit(5000);
+  $("#empresas").innerHTML = [...new Set((ex || []).map((r) => r.executora).filter(Boolean))].sort().map((v) => `<option value="${esc(v)}">`).join("");
+  const { data, error } = await sb.from("perfis").select("id,email,nome,papel,ativo,empresa,criado_em").order("nome");
+  if (error) { $("#lista").innerHTML = `<p class="msg er">Erro: ${esc(error.message)}</p>`; return; }
+  USERS = data; $("#tot").textContent = `(${data.length})`;
+  $("#lista").innerHTML = data.map((u) => `<div class="u" data-id="${esc(u.id)}">
+    <div class="l1"><b>${esc(u.nome || "(sem nome)")}</b><span>${esc(u.email)}</span><span class="tag ${u.ativo ? "on" : "off"}">${u.ativo ? "Ativo" : "Inativo"}</span>${u.id === EU.id ? '<span class="tag">você</span>' : ""}</div>
+    <div class="row">
+      <label class="f">Nome<input data-c="nome" value="${esc(u.nome)}"></label>
+      <label class="f">Papel<select data-c="papel">${PAPEIS.map(([v, t]) => `<option value="${v}"${v === u.papel ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="f" data-emp${u.papel === "executora" ? "" : " hidden"}>Empresa executora<input data-c="empresa" list="empresas" value="${esc(u.empresa)}"></label>
+      <label class="chk"><input type="checkbox" data-c="ativo"${u.ativo ? " checked" : ""}${u.id === EU.id ? " disabled" : ""}> Ativo</label>
+      <button class="btn sm" type="button" data-salvar>Salvar</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label class="f">Nova senha (mín. 8)<input data-c="senha" type="text" autocomplete="off" placeholder="digite ou gere"></label>
+      <button class="btn sec sm" type="button" data-gerar>Gerar</button>
+      <button class="btn sec sm" type="button" data-senha>Definir senha</button>
+    </div>
+    <p class="msg" data-msg></p>
+  </div>`).join("");
+}
+$("#lista").addEventListener("click", async (e) => {
+  const box = e.target.closest(".u"); if (!box) return;
+  const id = box.dataset.id, msg = box.querySelector("[data-msg]"); const u = USERS.find((x) => x.id === id);
+  const v = (c) => box.querySelector(`[data-c="${c}"]`);
+  const ok = (t) => { msg.className = "msg ok"; msg.textContent = t; }, er = (t) => { msg.className = "msg er"; msg.textContent = t; };
+  if (e.target.matches("[data-gerar]")) { v("senha").value = gerarSenha(); return; }
+  if (e.target.matches("[data-salvar]")) {
+    const upd = { nome: v("nome").value.trim(), papel: v("papel").value, ativo: id === EU.id ? true : v("ativo").checked,
+                  empresa: v("papel").value === "executora" ? v("empresa").value.trim() : null };
+    if (!upd.nome) { er("Informe o nome."); return; }
+    if (upd.papel === "executora" && !upd.empresa) { er("Informe a empresa executora."); return; }
+    if (id === EU.id && upd.papel !== "admin") { er("Você não pode tirar o seu próprio papel de administrador."); v("papel").value = "admin"; return; }
+    e.target.disabled = true;
+    const { error } = await sb.from("perfis").update(upd).eq("id", id);
+    e.target.disabled = false;
+    if (error) { er("Não foi possível salvar: " + error.message); return; }
+    ok("Salvo."); Object.assign(u, upd); setTimeout(carregar, 900);
+  }
+  if (e.target.matches("[data-senha]")) {
+    const s = v("senha").value.trim();
+    if (s.length < 8) { er("A senha precisa ter pelo menos 8 caracteres."); return; }
+    e.target.disabled = true; msg.className = "msg"; msg.textContent = "Definindo…";
+    try { await chamar({ acao: "senha", user_id: id, senha: s }); ok(`Senha definida. Informe a ${u.nome || u.email}: ${s}`); }
+    catch (x) { er("Não foi possível definir: " + x.message); }
+    finally { e.target.disabled = false; }
+  }
+});
+
+$("#lista").addEventListener("change", (e) => {
+  if (!e.target.matches('[data-c="papel"]')) return;
+  e.target.closest(".u").querySelector("[data-emp]").hidden = e.target.value !== "executora";
+});
+
+/* ---------- novo usuário ---------- */
+$("#nPapel").addEventListener("change", () => { $("#nEmpBox").hidden = $("#nPapel").value !== "executora"; $("#nEmpresa").required = $("#nPapel").value === "executora"; });
+$("#nGerar").addEventListener("click", () => { $("#nSenha").value = gerarSenha(); });
+$("#fNovo").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = { acao: "criar", nome: $("#nNome").value.trim(), email: $("#nEmail").value.trim(), papel: $("#nPapel").value, senha: $("#nSenha").value.trim(), empresa: $("#nPapel").value === "executora" ? $("#nEmpresa").value.trim() : "" };
+  const m = $("#nMsg"); m.className = "msg"; m.textContent = "Cadastrando…"; $("#nBtn").disabled = true;
+  try {
+    await chamar(body);
+    m.className = "msg ok"; m.textContent = `Cadastrado: ${body.nome} (${body.email}) · senha provisória: ${body.senha}`;
+    $("#fNovo").reset(); $("#nEmpBox").hidden = true; carregar();
+  } catch (x) { m.className = "msg er"; m.textContent = "Não foi possível cadastrar: " + x.message; }
+  finally { $("#nBtn").disabled = false; }
+});
+
+iniciar();
+</script>
+</body>
+</html>

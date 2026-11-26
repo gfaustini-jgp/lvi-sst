@@ -2,10 +2,12 @@
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | **Tela de início**, com login e as opções: *Aplicar nova LV*, *Registrar desvio avulso* e *Painel*, mais a chave **Modo teste**. O papel `consulta` vê só o Painel. |
+| `index.html` | **Tela inicial**: login, os botões *Aplicar nova LV* e *Registrar desvio avulso* no topo e, logo abaixo, o **Painel** (filtros, indicadores, gráficos, inspeções e desvios em aberto). No rodapé: Modo teste, Trocar minha senha e Usuários (admin). Sem internet, os dois botões continuam funcionando e o Painel volta quando a conexão voltar. O papel `consulta` vê só o Painel. |
 | `lv.html` | A LV de pauta fixa. Ao concluir, gera o PDF como antes e envia a LV completa, as fotos e o PDF ao banco. |
 | `avulso.html` | Inspeção aberta / desvio avulso: cabeçalho e apontamentos livres. Ao finalizar, gera o PDF e envia ao banco. |
-| `consulta.html` | **Painel**, que abre direto, sem botão de consulta: filtros que aplicam sozinhos, indicadores (inspeções, conformidade média, desvios em aberto, vencidos, críticos), gráficos dos desvios em aberto por criticidade e por grupo/tema, a caixa **Inspeções** e a caixa **Desvios em aberto**, com fotos, PDF e CSV. |
+| `usuarios.html` | **Usuários** (só admin): cadastrar usuários, mudar nome/papel/ativo e **definir senha provisória** de qualquer um, sem depender de e-mail. Acesso pela tela de início › “Usuários (cadastro e senhas)”. |
+| `consulta.html` | Só redireciona para a tela inicial (para links antigos continuarem funcionando). |
+| `supabase/functions/gerenciar-usuarios` | Função de servidor usada pela página Usuários (já publicada no projeto pelo Claude). |
 | `supabase/schema.sql` | Cria o banco: tabelas, permissões, funções e a pasta de fotos/PDFs. |
 
 # Go-live · passo a passo
@@ -32,6 +34,12 @@
      - `admin`: faz tudo, inclusive editar e apagar qualquer inspeção, mudar a situação dos desvios e apagar os testes. **Coloque você como `admin`.**
    - `ativo`: **marque ✓ para liberar o acesso** (todo usuário novo nasce inativo). Desmarque para bloquear alguém sem apagar o histórico.
 3. Senha esquecida: **Authentication › Users › (usuário) › Send password recovery**, ou apague e crie de novo.
+
+### A2b. Senhas
+- **Trocar a própria senha:** tela de início › “Trocar minha senha”.
+- **Esqueci minha senha:** na tela de login. O Supabase manda um link por e-mail. **Atenção:** sem um servidor de e-mail próprio (SMTP), o Supabase só entrega e-mails para os membros da equipe do projeto (hoje, só você). Para os demais usuários, use a página **Usuários › Definir senha** até configurar o SMTP.
+- **Para o link do e-mail abrir o site certo:** em **Authentication › URL Configuration**, ponha em *Site URL* o endereço do GitHub Pages (`https://SEU-USUARIO.github.io/lv-sst/`) e em *Redirect URLs* acrescente `https://SEU-USUARIO.github.io/lv-sst/**`.
+- **SMTP (opcional, para o “Esqueci minha senha” funcionar para todos):** **Authentication › Emails › SMTP Settings**, com um serviço como Resend, Brevo ou o SMTP da empresa (host, porta, usuário, senha e remetente).
 
 ### A3. Configurar as páginas
 > ✓ **Já feito**: os quatro arquivos deste pacote já estão com a URL e a chave publishable do projeto.
@@ -69,7 +77,7 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
 
 **O que o modo teste garante**
 - Código próprio: `#T001`, `#T002`…, com PDF marcado "TESTE".
-- Os testes não consomem o número real (#036) nem a ordem do dia.
+- Os testes não consomem o número real nem a ordem do dia.
 - Os testes ficam fora do Painel real, e as inspeções reais ficam fora do Painel de teste.
 - No aparelho, os rascunhos de teste ficam separados dos reais.
 - Depois de apagados, não sobra nada nas tabelas nem nos arquivos. Só os registros técnicos de acesso do próprio Supabase continuam lá, e eles expiram sozinhos.
@@ -78,7 +86,7 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
 
 1. Confirme que o **Modo teste está desligado** em todos os aparelhos: não pode aparecer a faixa amarela.
 2. Cadastre os demais usuários (A2) e mande a cada um o endereço, o e-mail e a senha.
-3. A primeira inspeção real recebe **#036**. LV e desvio avulso seguem a mesma sequência.
+3. A primeira inspeção real recebe **#033** (as #001–#032 são as LVs antigas importadas). LV e desvio avulso seguem a mesma sequência.
 4. Nas primeiras semanas, confira no Painel se tudo chega, e de vez em quando exporte os CSV como cópia de segurança.
 
 ## Como funciona no dia a dia
@@ -87,21 +95,32 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
 - **Sem sinal em campo**: a LV continua funcionando e salvando no aparelho, como antes. Ao concluir sem internet, a LV fica marcada como **"⚠ Ainda não enviada ao banco"** e é enviada sozinha quando a conexão voltar. Também dá para tocar em **Enviar ao banco** na faixa verde.
 - **Proteção**: se a LV concluída ainda não foi enviada, a página avisa antes de "Nova LV" ou de sair.
 - **Código da inspeção** (LV e avulsa): `#036_SP-123-LVI-SST-26.11.26-2_Pavimentação`
-  - `#036`: número da aplicação, sequencial geral (LV e avulsa), começando em **#036**. Com internet, o banco sugere o próximo número e recusa números repetidos. Sem internet, a página sugere o próximo número pelo histórico do aparelho: confira antes de concluir.
+  - `#036`: número da aplicação, sequencial geral (LV e avulsa), começando em **#033**. Com internet, o banco sugere o próximo número e recusa números repetidos. Sem internet, a página sugere o próximo número pelo histórico do aparelho: confira antes de concluir.
   - `26.11.26`: data (AA.MM.DD).
   - `-2`, `-3`…: só a partir da 2ª inspeção do mesmo dia (a 1ª fica sem sufixo). Com internet, a ordem do dia também é sugerida pelo banco.
   - `_Pavimentação`: a frente/atividade, com espaços trocados por `_`.
-  - Para mudar o número inicial, troque `35` na função `proxima_numero` do `schema.sql` e `NUMERO_INICIAL` no `lv.html` e no `avulso.html`.
+  - Para mudar o número inicial, troque `32` na função `proxima_numero` do `schema.sql` e `NUMERO_INICIAL` no `lv.html` e no `avulso.html`.
 - **Correção**: o autor pode corrigir a própria LV a qualquer momento, e o administrador pode corrigir qualquer uma. Só o **administrador** apaga.
   - **No aparelho onde a LV foi feita**: faixa verde › **Reabrir para correção**.
-  - **De qualquer aparelho**: no Painel, caixa *Inspeções* › **Editar**. Vale para LV e para desvio avulso. O botão aparece nas LVs do próprio usuário, e em todas para o admin. A LV abre no app com as fotos, em modo de correção. Ao concluir de novo, o registro é atualizado e o inspetor original é mantido. Itens que deixaram de ser NC saem da lista, e a situação das NCs que continuam é mantida.
-  - **Apagar**: no Painel › **Apagar**. Remove a LV, as NCs, as fotos e o PDF, sem volta.
+  - **De qualquer aparelho**: na tela inicial, caixa *Inspeções* do Painel › **Editar**. Vale para LV e para desvio avulso. O botão aparece nas LVs do próprio usuário, e em todas para o admin. A LV abre no app com as fotos, em modo de correção. Ao concluir de novo, o registro é atualizado e o inspetor original é mantido. Itens que deixaram de ser NC saem da lista, e a situação das NCs que continuam é mantida.
+  - **Apagar**: na caixa *Inspeções* › **Apagar**. Remove a LV, as NCs, as fotos e o PDF, sem volta.
 - **CI** (correção imediata) entra na lista já como **Encerrada**. Respostas C e NA ficam só na LV completa.
 - **Código do desvio**:
   - da LV = código da LV + grupo.item, ex.: `#036_SP-123-LVI-SST-26.11.26_Pavimentação-03.05`;
   - do avulso = código da inspeção + número do apontamento, ex.: `#037_SP-123-LVI-SST-26.11.26-2_Drenagem-A01`.
 - **Desvio avulso depois de finalizado**: continua editável no aparelho. Qualquer alteração fica marcada como **"⚠ Alterações ainda não enviadas"** até você tocar em *Finalizar* de novo (gera o PDF e envia) ou em *Enviar ao banco*. Pode ser finalizado sem apontamentos, e aí o PDF registra que nenhum desvio foi identificado.
 - **Tela de início**: avisa se há LV ou inspeção avulsa concluída neste aparelho que ainda não foi enviada ao banco.
+
+## Perfil Executora e encerramento das observações
+
+- **Cadastro:** em Usuários, papel **Executora** + nome da empresa, igual ao campo “Executora” das inspeções (ex.: Compec Galasso).
+- **O que a executora vê:** só as inspeções e observações da própria empresa (os testes ficam de fora). Ela não aplica LV nem registra desvio avulso.
+- **Pedido de encerramento:** na observação Aberta ou Em atendimento, “Responder e solicitar encerramento”: escreve o que corrigiu, anexa fotos ou PDF (até 8) e envia. A situação passa a **Encerramento solicitado**.
+- **Avaliação:** inspetor e administrador veem a faixa “pedidos de encerramento aguardando avaliação” no topo e o indicador no Painel. Em “Avaliar pedido”, escrevem a resposta (obrigatória) e:
+  - **Aceitar e encerrar** → **Encerrada**;
+  - **Rejeitar** → volta para **Aberta**, e a executora pode responder de novo.
+- **Histórico:** todos os pedidos e respostas ficam guardados (tabela `nc_tratativas`), com autor, data e anexos. Aparecem em “Histórico da tratativa” e no CSV de desvios.
+- Observações “Versão antiga” não recebem pedido de encerramento; o administrador pode mudar a situação delas para Aberta, se for o caso.
 
 ## Onde ficam os dados
 

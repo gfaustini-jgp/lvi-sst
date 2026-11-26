@@ -152,6 +152,7 @@ main{padding-bottom:40px}
     <label class="f">E-mail<input id="lEmail" type="email" autocomplete="username" required></label>
     <label class="f">Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>
     <button class="btn" type="submit" id="lBtn">Entrar</button>
+    <a href="index.html#esqueci" style="display:block;margin-top:8px;font-size:13px;color:#1e6fd0">Esqueci minha senha</a>
     <p class="hint" id="lMsg"></p>
   </form>
 </div>
@@ -896,8 +897,8 @@ function ordemDoDia(){
   return h.filter((x) => x.data === S.h.data && x.projeto === "SP-123").length + 1;
 }
 /* Código: #036_SP-123-LVI-SST-26.11.26-2_Pavimentação
-   #NNN = número da aplicação (sequencial geral, começa em 36) · AA.MM.DD · -n só a partir da 2ª do dia · _Atividade */
-const NUMERO_INICIAL = MODO_TESTE ? 1 : 36;
+   #NNN = número da aplicação (sequencial geral, começa em 33; #001–#032 são as LVs antigas importadas) · AA.MM.DD · -n só a partir da 2ª do dia · _Atividade */
+const NUMERO_INICIAL = MODO_TESTE ? 1 : 33;
 function proximoNumeroLocal(){ const h = ls.get(HIST_KEY) || []; return Math.max(NUMERO_INICIAL - 1, ...h.map((x) => Number(x.num) || 0)) + 1; }
 function atividadeCod(){ return (valorAtividade() || "").trim().replace(/[\\/:*?"<>|#]+/g, "").replace(/\s+/g, "_"); }
 function codigoLV(n, num){ const [y,m,d] = S.h.data.split("-"); return `#${MODO_TESTE ? "T" : ""}${String(num).padStart(3, "0")}_SP-123-LVI-SST-${y.slice(2)}.${m}.${d}${n > 1 ? "-" + n : ""}_${atividadeCod()}`; }
@@ -930,7 +931,7 @@ function abrirFinalizar(){
     if (sb && navigator.onLine && !S.final) {
       sb.rpc("proxima_numero", { p_teste: MODO_TESTE }).then(({ data }) => {
         if (!data || !document.body.contains(num)) return;
-        if (data > (Number(num.value) || 0)) { num.value = data; upd(); }
+        if (data !== (Number(num.value) || 0)) { num.value = data; upd(); }
         $("#mHintOrdem").textContent = "Número e ordem do dia sugeridos pelo banco de dados, considerando as inspeções de todos os inspetores. O sufixo -2, -3… só aparece a partir da 2ª inspeção do dia.";
       }).catch(() => {});
     }
@@ -1166,6 +1167,8 @@ async function carregarPerfil(user){
   aplicarPerfil();
 }
 function aplicarPerfil(){
+  // executora e consulta não aplicam LV nem registram desvio: voltam para a tela inicial
+  if (PERFIL?.papel === "executora" || PERFIL?.papel === "consulta") { location.replace("index.html"); return; }
   $("#login").hidden = true;
   const b = $("#btnUser"); b.hidden = false; b.textContent = (PERFIL.nome || PERFIL.email).split(" ")[0] + " ▾";
   // o inspetor da LV é sempre o usuário que entrou

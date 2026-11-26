@@ -4,54 +4,182 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d1d1f">
-<title>SST · SP-123</title>
+<title>Supervisão de SST · SP-123</title>
 <style>
-:root{--ink:#1d1d1f;--mut:#6b6b70;--line:#e3e3e6;--bg:#f4f4f6;--c:#1b6e2d;--nc:#c62828}
+:root{--ink:#1d1d1f;--mut:#6b6b70;--line:#e3e3e6;--bg:#f4f4f6;--card:#fff;--c:#1b6e2d;--nc:#c62828;--ci:#8a5a00;--bar:#4b5563}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 header.top{position:sticky;top:0;z-index:10;background:var(--ink);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.home{color:#fff;text-decoration:none;font-size:24px;line-height:1;padding:0 2px 3px 0}
 .logo{background:#fff;color:#000;font-weight:800;padding:2px 6px;font-size:13px}
 header.top h1{font-size:15px;margin:0;font-weight:600;flex:1}
 .usr{font:inherit;font-size:12px;background:transparent;color:#ddd;border:1px solid #555;border-radius:14px;padding:3px 10px;cursor:pointer;white-space:nowrap}
-main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
-.ola{font-size:18px;font-weight:600;margin:4px 0 2px}.sub{color:var(--mut);font-size:13px;margin:0 0 16px}
-.opc{display:flex;align-items:center;gap:14px;background:#fff;border-radius:12px;padding:18px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-decoration:none;color:var(--ink);border-left:5px solid var(--ink)}
-.opc .ic{font-size:28px;width:36px;text-align:center}
-.opc b{display:block;font-size:17px}.opc span{font-size:13px;color:var(--mut)}
-.opc.lv{border-left-color:var(--c)}.opc.av{border-left-color:var(--nc)}.opc.cs{border-left-color:#1e6fd0}
-.aviso{background:#fde2e1;border:1px solid #f3b5b2;color:#8a1111;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
-.aviso a{color:#8a1111;font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:12px 16px 40px}
+.card{background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.filtros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ftop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ftop b{flex:1;font-size:14px}.ftop .st{font-size:12px;color:var(--mut)}
+label.f{display:block;font-size:12px;color:var(--mut)}
+input,select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid #cfcfd4;border-radius:8px;padding:8px 9px;margin-top:3px}
+.btn{font:inherit;font-size:14px;border:0;border-radius:8px;padding:9px 14px;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid #cfcfd4}.btn.sm{font-size:13px;padding:6px 10px}
+/* indicadores */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:10px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.kpi b{display:block;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mut)}
+.kpi.alerta b{color:var(--nc)}
+.graficos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:12px}
+.graficos .card{margin:0}
+.gt{font-size:13px;font-weight:600;margin:0 0 8px}
+.barra{display:grid;grid-template-columns:minmax(80px,38%) 1fr auto;align-items:center;gap:8px;font-size:13px;padding:3px 0}
+.barra .rot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.barra .trilho{height:12px}
+.barra .v{height:12px;border-radius:0 4px 4px 0;background:var(--bar)}
+.barra .n{font-variant-numeric:tabular-nums;color:var(--ink);min-width:2ch;text-align:right}
+.semdados{font-size:13px;color:var(--mut);padding:6px 0}
+/* caixas */
+.caixa{background:var(--card);border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.06);margin-bottom:12px;overflow:hidden}
+.caixa .cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.caixa .cab h2{font-size:15px;margin:0;flex:1}
+.caixa .cab h2 small{font-weight:400;color:var(--mut);font-size:13px}
+.caixa .corpo{max-height:460px;overflow:auto;padding:10px 12px;background:#fafafb}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#1e3a8a;border-radius:14px;padding:3px 6px 3px 10px;font-size:12px}
+.chip button{border:0;background:transparent;font-size:15px;line-height:1;cursor:pointer;color:inherit;padding:0 4px}
+.item{background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.06);border-left:4px solid var(--nc)}
+.item.ci{border-left-color:#d99a00}.item.lv{border-left-color:var(--ink)}.item.sel{outline:2px solid #1e6fd0}
+.item .l1{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.item .cod{font-weight:700;font-size:14px;word-break:break-all;margin-right:auto}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:#ececee;color:var(--mut);white-space:nowrap}
+.tag.NC{background:var(--nc);color:#fff}.tag.CI{background:#fff1cc;color:var(--ci)}
+.tag.Crítica{background:var(--nc);color:#fff}.tag.Alta{background:#fde2e1;color:#a11}.tag.Média{background:#fff1cc;color:var(--ci)}.tag.Baixa{background:#e3f0ff;color:#14539a}
+.tag.Aberta{background:#fde2e1;color:#a11}.tag.Em.atendimento{background:#fff1cc;color:var(--ci)}.tag.Encerrada{background:#e3f4e6;color:var(--c)}.tag.Versão{background:#ececee;color:#555}
+.tag.venc{background:var(--nc);color:#fff}
+.meta{font-size:12px;color:var(--mut);margin:4px 0 6px}
+.perg{font-size:13px;font-style:italic;color:#555;margin-bottom:4px}
+.txt{font-size:14px;margin:2px 0}.txt b{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;margin-right:4px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.acts select{width:auto;font-size:13px;padding:5px 8px;margin:0}
+.fotos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fotos a img{width:96px;height:96px;object-fit:cover;border-radius:6px;background:#ddd}
+.vazio{text-align:center;color:var(--mut);padding:24px 10px}
 .login{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 .lbox{background:#fff;border-radius:12px;padding:22px 20px;width:100%;max-width:380px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
-.lbox h2{font-size:17px;margin:10px 0 14px}
-label.f{display:block;margin-bottom:10px;font-size:12px;color:var(--mut)}
-input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #cfcfd4;border-radius:8px;padding:9px 10px;margin-top:3px}
-.btn{font:inherit;font-size:15px;border:0;border-radius:8px;padding:10px 14px;background:var(--ink);color:#fff;cursor:pointer;width:100%;margin-top:4px}
-.btn:disabled{opacity:.5}
+.lbox h2{font-size:17px;margin:10px 0 14px}.lbox .btn{width:100%;margin-top:8px}.lbox label.f{margin-bottom:10px}
 .hint{font-size:12px;color:var(--mut)}
-.faixateste{background:#ffd60a;color:#1d1d1f;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
-.teste{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:12px 16px;margin-top:18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* ações no topo */
+.acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.acao{display:flex;align-items:center;gap:12px;background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-decoration:none;color:var(--ink);border-left:5px solid var(--ink)}
+.acao:hover{box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.acao .ic{font-size:26px;width:32px;text-align:center;flex:none}
+.acao b{display:block;font-size:16px}.acao span{font-size:12px;color:var(--mut)}
+.acao.lv{border-left-color:var(--c)}.acao.av{border-left-color:var(--nc)}
+@media(max-width:560px){.acoes{grid-template-columns:1fr}}
+.ola{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:2px 0 10px}.ola b{font-size:18px}
+.aviso{background:#fde2e1;border:1px solid #f3b5b2;color:#8a1111;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.aviso a{color:#8a1111;font-weight:700}
+.offline{background:#fff7d6;border:1px solid #f0d77a;color:#6b5200;border-radius:10px;padding:12px;font-size:14px;margin-bottom:12px}
+.titpainel{font-size:15px;font-weight:700;margin:6px 0 8px}
+/* rodapé: modo teste e links */
+.teste{display:flex;align-items:center;gap:12px;background:#fff;border-radius:10px;padding:12px 14px;margin-top:6px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .teste div{flex:1}.teste b{display:block;font-size:15px}.teste span{font-size:12px;color:var(--mut)}
-.sw{position:relative;width:48px;height:28px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw{position:relative;width:48px;height:28px;flex:none}.sw input{opacity:0;width:0;height:0;position:absolute}
 .sw i{position:absolute;inset:0;background:#cfcfd4;border-radius:14px;transition:.2s;cursor:pointer}
 .sw i:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
 .sw input:checked+i{background:#e0a800}.sw input:checked+i:before{transform:translateX(20px)}
+.lnk{background:none;border:0;padding:6px 0;font:inherit;font-size:13px;color:#1e6fd0;cursor:pointer;text-decoration:underline}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+.tag.Encerramento{background:#e3f0ff;color:#14539a}
+.pedidos{background:#e3f0ff;border:1px solid #b6d2f5;color:#14539a;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pedidos b{flex:1}
+.ult{font-size:13px;background:#f6f7f9;border-radius:8px;padding:6px 9px;margin-top:6px;color:#333}
+.ult b{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--mut);margin-right:4px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+.mbox{background:#fff;border-radius:12px;width:100%;max-width:640px;padding:16px 16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.25);margin:auto 0}
+.mbox h3{font-size:15px;margin:0 0 4px;word-break:break-all}
+.mbox .fechar{float:right;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--mut)}
+.hist{margin:12px 0;border-left:3px solid var(--line);padding-left:12px}
+.ev{margin-bottom:12px}.ev .q{font-size:12px;color:var(--mut)}.ev .t{font-size:14px;white-space:pre-wrap;margin-top:2px}
+.ev.solicitacao .q b{color:#14539a}.ev.aceite .q b{color:var(--c)}.ev.rejeicao .q b{color:var(--nc)}
+.anx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.anx a{font-size:12px}.anx img{width:84px;height:84px;object-fit:cover;border-radius:6px;background:#ddd;display:block}
+textarea{width:100%;font:inherit;font-size:15px;border:1px solid #cfcfd4;border-radius:8px;padding:8px 9px;margin-top:3px;min-height:90px;resize:vertical}
+.mform{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.mform .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn.ok{background:var(--c)}.btn.no{background:var(--nc)}
+.faixateste{background:#ffd60a;color:#1d1d1f;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
 </style>
 </head>
 <body>
 <header class="top"><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><button class="usr" id="btnUser" type="button" hidden></button></header>
-<div class="faixateste" id="faixaTeste" hidden>MODO TESTE · o que for registrado agora não conta na numeração e pode ser apagado depois</div>
+<div class="faixateste" id="faixaTeste" hidden>MODO TESTE · registros de teste, fora da numeração real · o Painel mostra só os testes</div>
 
 <main id="app" hidden>
-  <p class="ola" id="ola"></p>
-  <p class="sub" id="sub">O que você vai registrar?</p>
+  <div class="ola"><b id="ola"></b><span class="hint" id="sub"></span></div>
+  <nav class="acoes" id="acoes">
+    <a class="acao lv" href="lv.html"><span class="ic">📋</span><div><b>Aplicar nova LV</b><span>Lista de verificação com pauta fixa (C, NC, NA, CI)</span></div></a>
+    <a class="acao av" href="avulso.html"><span class="ic">⚠️</span><div><b>Registrar desvio avulso</b><span>Inspeção aberta, apontamentos livres</span></div></a>
+  </nav>
   <div id="avisos"></div>
-  <a class="opc lv" href="lv.html" data-envia><span class="ic">📋</span><div><b>Aplicar nova LV</b><span>Lista de verificação de inspeção, com pauta fixa (C, NC, NA, CI)</span></div></a>
-  <a class="opc av" href="avulso.html" data-envia><span class="ic">⚠️</span><div><b>Registrar desvio avulso</b><span>Inspeção aberta: apontamentos livres, sem pauta fixa</span></div></a>
-  <a class="opc cs" href="consulta.html"><span class="ic">🔎</span><div><b>Painel</b><span>Indicadores, inspeções e desvios em aberto</span></div></a>
-  <label class="teste" id="boxTeste"><div><b>Modo teste</b><span>Para treinar e testar: código #T001…, PDF com marca “TESTE”, fora da numeração real. Apague tudo depois no Painel.</span></div><span class="sw"><input type="checkbox" id="swTeste"><i></i></span></label>
-  <p class="hint" style="margin-top:18px">Dica: no celular, use “Adicionar à tela de início” para abrir como aplicativo.</p>
+  <div class="pedidos" id="pedidos" hidden></div>
+  <div class="offline" id="offline" hidden>Sem conexão com a internet. Você pode aplicar LVs e registrar desvios normalmente; eles ficam guardados no aparelho e são enviados quando a conexão voltar. O Painel aparece quando houver internet.</div>
+
+  <div id="painel">
+  <p class="titpainel">Painel</p>
+  <!-- filtros: aplicam sozinhos -->
+  <section class="card">
+    <div class="ftop"><b>Filtros</b><span class="st" id="status"></span><button class="btn sm" type="button" id="btnApagarTestes" style="background:var(--nc)" hidden>Apagar todos os testes</button><button class="btn sec sm" type="button" id="btnLimpar">Limpar</button></div>
+    <div class="filtros">
+      <label class="f">De<input type="date" id="fDe"></label>
+      <label class="f">Até<input type="date" id="fAte"></label>
+      <label class="f">Origem<select id="fOrigem"><option value="">LV e avulsa</option><option value="LV">LV (pauta fixa)</option><option value="IA">Inspeção avulsa</option></select></label>
+      <label class="f">Projeto<select id="fProjeto"></select></label>
+      <label class="f">Executora<select id="fExecutora"></select></label>
+      <label class="f">Local<select id="fLocal"></select></label>
+      <label class="f">Inspetor<select id="fInspetor"></select></label>
+      <label class="f">Busca<input id="fBusca" placeholder="texto, código, item…"></label>
+    </div>
+  </section>
+
+  <!-- indicadores -->
+  <section class="kpis" id="kpis"></section>
+  <section class="graficos">
+    <div class="card"><p class="gt">Desvios em aberto por criticidade</p><div id="gCrit"></div></div>
+    <div class="card"><p class="gt">Desvios em aberto por grupo / tema</p><div id="gGrupo"></div></div>
+  </section>
+
+  <!-- caixa 1: inspeções -->
+  <section class="caixa">
+    <div class="cab"><h2>Inspeções <small id="totInsp"></small></h2><button class="btn sec sm" type="button" id="csvInsp">CSV</button></div>
+    <div class="corpo" id="listaInsp"></div>
+  </section>
+
+  <!-- caixa 2: desvios -->
+  <section class="caixa">
+    <div class="cab"><h2 id="tituloDesv">Desvios em aberto <small id="totDesv"></small></h2><span id="chipInsp"></span><button class="btn sec sm" type="button" id="csvDesv">CSV</button></div>
+    <div class="filtros" style="padding:10px 14px 0">
+      <label class="f">Situação<select id="fStatus"><option value="__abertos">Em aberto</option><option value="__venc">Vencidos</option><option>Aberta</option><option>Em atendimento</option><option>Encerramento solicitado</option><option>Encerrada</option><option>Versão antiga</option><option value="">Todas</option></select></label>
+      <label class="f">Criticidade<select id="fGrav"><option value="">Todas</option><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
+      <label class="f">Tipo<select id="fTipo"><option value="">NC e CI</option><option value="NC">NC</option><option value="CI">CI (correção imediata)</option></select></label>
+    </div>
+    <div class="corpo" id="listaDesv" style="margin-top:10px"></div>
+  </section>
+  </div>
+
+  <label class="teste" id="boxTeste"><div><b>Modo teste</b><span>Para treinar e testar: código #T001…, PDF com marca “TESTE”, fora da numeração real. Apague tudo depois em “Apagar todos os testes”.</span></div><span class="sw"><input type="checkbox" id="swTeste"><i></i></span></label>
+  <div class="links"><button class="lnk" type="button" id="btnTrocar">Trocar minha senha</button><a class="lnk" id="lnkUsuarios" href="usuarios.html" hidden>Usuários (cadastro e senhas)</a></div>
+  <p class="hint" style="margin-top:12px">Dica: no celular, use “Adicionar à tela de início” para abrir como aplicativo.</p>
 </main>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true">
+    <button class="fechar" type="button" id="mFechar" aria-label="Fechar">×</button>
+    <h3 id="mCod"></h3>
+    <div class="meta" id="mMeta"></div>
+    <div class="txt" id="mDesc"></div>
+    <div class="hist" id="mHist"></div>
+    <div class="mform" id="mForm"></div>
+  </div>
+</div>
 
 <div class="login" id="login" hidden>
   <form class="lbox" id="loginForm">
@@ -60,7 +188,20 @@ input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;bo
     <label class="f">E-mail<input id="lEmail" type="email" autocomplete="username" required></label>
     <label class="f">Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>
     <button class="btn" type="submit" id="lBtn">Entrar</button>
+    <button class="lnk" type="button" id="lEsqueci">Esqueci minha senha</button>
     <p class="hint" id="lMsg"></p>
+  </form>
+</div>
+
+<div class="login" id="boxSenha" hidden>
+  <form class="lbox" id="fSenha">
+    <span class="logo">JGP</span>
+    <h2 id="sTit">Definir nova senha</h2>
+    <label class="f">Nova senha (mínimo 8 caracteres)<input id="s1" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label class="f">Repita a nova senha<input id="s2" type="password" minlength="8" autocomplete="new-password" required></label>
+    <button class="btn" type="submit" id="sBtn">Salvar senha</button>
+    <button class="btn sec" type="button" id="sCancelar" style="width:100%;margin-top:6px">Cancelar</button>
+    <p class="hint" id="sMsg"></p>
   </form>
 </div>
 
@@ -70,19 +211,123 @@ input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;bo
 /* Mesma URL e chave das outras páginas */
 const SUPABASE_URL = "https://fvmidzcpdtjzddmwwrox.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fUtdkm3BPxgaLMAQfGz40w_imqGqU7x";
+const BUCKET = "lv-arquivos";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
-const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
+const dataBR = (iso) => { if (!iso) return ""; const [y,m,d] = String(iso).slice(0,10).split("-"); return `${d}/${m}/${y}`; };
+const isoLocal = (d) => { d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const hojeISO = () => isoLocal(new Date());
+const diasAtras = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return isoLocal(d); };
+const fmt = (n) => Number(n).toLocaleString("pt-BR");
 const sb = (window.supabase && !SUPABASE_URL.startsWith("COLE"))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "lvsst_auth" } })
   : null;
-let PERFIL = ls.get("lvsst_perfil");
+
 const MODO_TESTE = (() => { try { return localStorage.getItem("lvsst_modo_teste") === "1"; } catch { return false; } })();
 const SUF = MODO_TESTE ? "_teste" : "";
+const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
+let PERFIL_CACHE = ls.get("lvsst_perfil");
+let PERFIL = null, TRAT = new Map(), DADOS = { nc: [], lv: [] }, VIS = { lv: [], nc: [] }, INSP_SEL = null, carregadoEm = null;
+const GRAVS = ["Crítica","Alta","Média","Baixa"];
+
+/* ---------- login ---------- */
+async function iniciar(){
+  // sem internet em campo: com login anterior neste aparelho, libera as ações (sem o Painel)
+  if (!sb) { if (PERFIL_CACHE) { modoOffline(); return; } mostrarLogin("Sem conexão. Conecte-se à internet para o primeiro acesso."); return; }
+  let ses = null;
+  try { ses = (await sb.auth.getSession()).data.session; } catch {}
+  if (ses) { if (!navigator.onLine && PERFIL_CACHE) { modoOffline(); return; } await entrar(ses.user); return; }
+  if (PERFIL_CACHE && !navigator.onLine) { modoOffline(); return; }
+  mostrarLogin("");
+}
+function cabecalhoPerfil(){
+  const nome = (PERFIL.nome || PERFIL.email || "").split(" ")[0];
+  const b = $("#btnUser"); b.hidden = false; b.textContent = nome + " ▾";
+  const exec = PERFIL.papel === "executora";
+  const soConsulta = PERFIL.papel === "consulta" || exec;   // nenhum dos dois aplica LV
+  $("#ola").textContent = "Olá, " + nome;
+  $("#sub").textContent = exec ? `Executora${PERFIL.empresa ? " · " + PERFIL.empresa : ""}: responda às observações em aberto e solicite o encerramento.`
+    : PERFIL.papel === "consulta" ? "Seu acesso é de consulta." : "";
+  $("#acoes").hidden = soConsulta; $("#boxTeste").hidden = soConsulta;
+  $("#lnkUsuarios").hidden = PERFIL.papel !== "admin";
+  $("#swTeste").checked = MODO_TESTE; $("#faixaTeste").hidden = !MODO_TESTE;
+  // avisos de registros concluídos neste aparelho e ainda não enviados
+  const av = [], lv = ls.get("lvsst_estado_v1" + SUF), ia = ls.get("lvaberta_estado_v1" + SUF);
+  if (lv?.final && !lv.final.sync?.ok) av.push(`A LV <b>${esc(lv.final.codigo)}</b> foi concluída mas ainda não foi enviada ao banco. <a href="lv.html">Abrir</a>`);
+  if (ia?.final && !ia.final.sync?.ok) av.push(`A inspeção avulsa <b>${esc(ia.final.codigo)}</b> tem dados ainda não enviados ao banco. <a href="avulso.html">Abrir</a>`);
+  $("#avisos").innerHTML = soConsulta ? "" : av.map((t) => `<div class="aviso">⚠ ${t}</div>`).join("");
+}
+function modoOffline(){
+  PERFIL = PERFIL_CACHE; $("#login").hidden = true; $("#app").hidden = false;
+  cabecalhoPerfil(); $("#painel").hidden = true; $("#offline").hidden = false;
+  addEventListener("online", () => location.reload(), { once: true });
+}
+function mostrarLogin(msg){ $("#login").hidden = false; $("#app").hidden = true; $("#lMsg").textContent = msg || ""; }
+async function entrar(user){
+  const { data: p } = await sb.from("perfis").select("nome,papel,ativo,empresa").eq("id", user.id).maybeSingle();
+  if (p && p.ativo === false) { await sb.auth.signOut(); mostrarLogin("Este usuário está desativado."); return; }
+  PERFIL = { id: user.id, email: user.email, nome: p?.nome || user.email, papel: p?.papel || "inspetor", empresa: p?.empresa || "" };
+  // a executora nunca trabalha em modo teste
+  if (PERFIL.papel === "executora" && MODO_TESTE) { ls.del("lvsst_modo_teste"); location.reload(); return; }
+  ls.set("lvsst_perfil", PERFIL); PERFIL_CACHE = PERFIL;
+  $("#login").hidden = true; $("#app").hidden = false; $("#painel").hidden = false; $("#offline").hidden = true;
+  cabecalhoPerfil();
+  $("#fDe").value = diasAtras(90); $("#fAte").value = hojeISO();
+  $("#faixaTeste").hidden = !MODO_TESTE; $("#btnApagarTestes").hidden = !(MODO_TESTE && PERFIL.papel === "admin");
+  await carregar();
+}
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (!sb) return;
+  $("#lBtn").disabled = true; $("#lMsg").textContent = "Entrando…";
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lSenha").value });
+  $("#lBtn").disabled = false;
+  if (error) { $("#lMsg").textContent = /invalid login/i.test(error.message) ? "E-mail ou senha incorretos." : "Não foi possível entrar: " + error.message; return; }
+  $("#lSenha").value = ""; await entrar(data.user);
+});
+$("#btnUser").addEventListener("click", async () => {
+  if (!confirm(`Conectado como ${PERFIL.nome} (${PERFIL.email}) · perfil ${PERFIL.papel}.\n\nSair?`)) return;
+  try { await sb?.auth.signOut(); } catch {}
+  ls.del("lvsst_perfil"); location.reload();
+});
+
+/* ---------- senha ---------- */
+function mostrarSenha(modo){
+  $("#boxSenha").hidden = false; $("#s1").value = $("#s2").value = ""; $("#sMsg").textContent = "";
+  $("#sTit").textContent = modo === "recuperacao" ? "Definir nova senha" : "Trocar minha senha";
+  $("#sCancelar").hidden = modo === "recuperacao"; setTimeout(() => $("#s1").focus(), 50);
+}
+$("#lEsqueci").addEventListener("click", async () => {
+  const email = $("#lEmail").value.trim();
+  if (!email) { $("#lMsg").textContent = "Digite o seu e-mail acima e toque de novo em “Esqueci minha senha”."; $("#lEmail").focus(); return; }
+  if (!sb) { $("#lMsg").textContent = "Sem conexão com o banco de dados."; return; }
+  $("#lMsg").textContent = "Enviando…";
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $("#lMsg").textContent = error && !/not authorized|rate limit/i.test(error.message)
+    ? "Não foi possível enviar: " + error.message
+    : "Se o e-mail estiver cadastrado, chegará uma mensagem com um link para criar a nova senha (veja também o spam). Se não chegar em alguns minutos, peça ao administrador uma senha provisória.";
+});
+$("#btnTrocar").addEventListener("click", () => { if (!sb || !navigator.onLine) { alert("Para trocar a senha é preciso estar conectado à internet."); return; } mostrarSenha("troca"); });
+$("#sCancelar").addEventListener("click", () => { $("#boxSenha").hidden = true; });
+$("#fSenha").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const a = $("#s1").value, b = $("#s2").value;
+  if (a.length < 8) { $("#sMsg").textContent = "A senha precisa ter pelo menos 8 caracteres."; return; }
+  if (a !== b) { $("#sMsg").textContent = "As duas senhas não são iguais."; return; }
+  $("#sBtn").disabled = true; $("#sMsg").textContent = "Salvando…";
+  const { error } = await sb.auth.updateUser({ password: a });
+  $("#sBtn").disabled = false;
+  if (error) { $("#sMsg").textContent = /different|same/i.test(error.message) ? "A nova senha precisa ser diferente da atual." : "Não foi possível salvar: " + error.message; return; }
+  $("#boxSenha").hidden = true; history.replaceState(null, "", location.pathname);
+  alert("Senha alterada. Use a nova senha nos próximos acessos.");
+  const { data } = await sb.auth.getSession(); if (data.session && !PERFIL) await entrar(data.session.user);
+});
+if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") { $("#login").hidden = true; mostrarSenha("recuperacao"); } });
+if (location.hash === "#esqueci") setTimeout(() => { $("#lMsg").textContent = "Digite o seu e-mail e toque em “Esqueci minha senha”."; $("#lEmail").focus(); }, 300);
+
+/* ---------- modo teste ---------- */
 const CHAVES_TESTE = ["lvsst_estado_v1_teste","lvaberta_estado_v1_teste","lvsst_rascunhos_v1_teste","lvsst_historico_v1_teste"];
 async function limparTestesDoAparelho(){
-  // ids das inspeções de teste guardadas no aparelho -> apaga as fotos delas (IndexedDB) e as chaves
   const ids = new Set();
   for (const k of CHAVES_TESTE) { const t = localStorage.getItem(k) || ""; for (const m of t.matchAll(/"id":"((?:lv|ia)-[a-z0-9]+)"/g)) ids.add(m[1]); }
   await new Promise((res) => {
@@ -99,65 +344,9 @@ async function limparTestesDoAparelho(){
   });
   CHAVES_TESTE.forEach((k) => ls.del(k));
 }
-
-async function iniciar(){
-  if (!sb) {
-    if (PERFIL && !SUPABASE_URL.startsWith("COLE")) { mostrarMenu(); return; }
-    mostrarLogin(SUPABASE_URL.startsWith("COLE") ? "Banco de dados ainda não configurado (veja o README)." : "Sem conexão. Conecte-se à internet para o primeiro acesso.");
-    return;
-  }
-  let ses = null;
-  try { ses = (await sb.auth.getSession()).data.session; } catch {}
-  if (ses) { await carregarPerfil(ses.user); return; }
-  if (PERFIL && !navigator.onLine) { mostrarMenu(); return; }
-  mostrarLogin("");
-}
-function mostrarLogin(msg){
-  $("#login").hidden = false; $("#app").hidden = true; $("#lMsg").textContent = msg || "";
-  if (PERFIL?.email && !$("#lEmail").value) $("#lEmail").value = PERFIL.email;
-}
-async function carregarPerfil(user){
-  let p = null;
-  try { p = (await sb.from("perfis").select("nome,papel,ativo").eq("id", user.id).maybeSingle()).data; } catch {}
-  if (p && p.ativo === false) { await sb.auth.signOut(); ls.del("lvsst_perfil"); PERFIL = null; mostrarLogin("Este usuário está desativado."); return; }
-  const mesmo = PERFIL?.id === user.id;
-  PERFIL = { id: user.id, email: user.email, nome: p?.nome || (mesmo && PERFIL.nome) || user.email, papel: p?.papel || (mesmo && PERFIL.papel) || "inspetor" };
-  ls.set("lvsst_perfil", PERFIL);
-  mostrarMenu();
-}
-function mostrarMenu(){
-  $("#login").hidden = true; $("#app").hidden = false;
-  const b = $("#btnUser"); b.hidden = false; b.textContent = (PERFIL.nome || PERFIL.email).split(" ")[0] + " ▾";
-  $("#ola").textContent = `Olá, ${(PERFIL.nome || PERFIL.email).split(" ")[0]}`;
-  const soConsulta = PERFIL.papel === "consulta";
-  document.querySelectorAll("[data-envia]").forEach((a) => a.hidden = soConsulta);
-  $("#sub").textContent = soConsulta ? "Seu acesso é de consulta." : "O que você vai registrar?";
-  // avisa se há registro concluído neste aparelho que ainda não foi ao banco
-  const av = [];
-  const lv = ls.get("lvsst_estado_v1" + SUF), ia = ls.get("lvaberta_estado_v1" + SUF);
-  if (lv?.final && !lv.final.sync?.ok) av.push(`A LV <b>${esc(lv.final.codigo)}</b> foi concluída mas ainda não foi enviada ao banco. <a href="lv.html">Abrir</a>`);
-  if (ia?.final && !ia.final.sync?.ok) av.push(`A inspeção avulsa <b>${esc(ia.final.codigo)}</b> tem dados ainda não enviados ao banco. <a href="avulso.html">Abrir</a>`);
-  $("#avisos").innerHTML = soConsulta ? "" : av.map((t) => `<div class="aviso">⚠ ${t}</div>`).join("");
-  $("#boxTeste").hidden = soConsulta;
-  $("#swTeste").checked = MODO_TESTE; $("#faixaTeste").hidden = !MODO_TESTE;
-}
-$("#loginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!sb) { mostrarLogin(SUPABASE_URL.startsWith("COLE") ? "Banco de dados ainda não configurado." : "Sem conexão com o banco. Verifique a internet e recarregue a página."); return; }
-  $("#lBtn").disabled = true; $("#lMsg").textContent = "Entrando…";
-  const { data, error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lSenha").value });
-  $("#lBtn").disabled = false;
-  if (error) { $("#lMsg").textContent = /invalid login/i.test(error.message) ? "E-mail ou senha incorretos." : "Não foi possível entrar: " + error.message; return; }
-  $("#lSenha").value = ""; await carregarPerfil(data.user);
-});
-$("#btnUser").addEventListener("click", async () => {
-  if (!confirm(`Conectado como ${PERFIL.nome} (${PERFIL.email}) · perfil ${PERFIL.papel}.\n\nSair?`)) return;
-  try { await sb?.auth.signOut(); } catch {}
-  ls.del("lvsst_perfil"); PERFIL = null; location.reload();
-});
 $("#swTeste").addEventListener("change", async (e) => {
   if (e.target.checked) {
-    if (!confirm("Ligar o modo teste?\n\nEnquanto estiver ligado, LVs e desvios avulsos ficam marcados como TESTE (código #T001…), não contam na numeração real e aparecem só no Painel de teste. Seus rascunhos reais ficam guardados à parte.")) { e.target.checked = false; return; }
+    if (!confirm("Ligar o modo teste?\n\nEnquanto estiver ligado, LVs e desvios avulsos ficam marcados como TESTE (código #T001…), não contam na numeração real e o Painel mostra só os testes. Seus rascunhos reais ficam guardados à parte.")) { e.target.checked = false; return; }
     ls.set("lvsst_modo_teste", "1");
   } else {
     const apagar = confirm("Desligar o modo teste.\n\nApagar também os dados de teste guardados NESTE aparelho (rascunhos e fotos de teste)?\n\nOK = apagar · Cancelar = manter");
@@ -166,6 +355,377 @@ $("#swTeste").addEventListener("change", async (e) => {
   }
   location.reload();
 });
+
+/* ---------- dados ---------- */
+let pedido = 0;
+async function carregar(){
+  const meu = ++pedido;
+  $("#status").textContent = "atualizando…";
+  const de = $("#fDe").value || "2000-01-01", ate = $("#fAte").value || "2100-12-31";
+  const [nc, lv] = await Promise.all([
+    sb.from("vw_nao_conformidades").select("*").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo").limit(10000),
+    sb.from("lvs").select("id,tipo,importada,codigo,data,hora,projeto,executora,atividade,local,km,encarregado,inspetor,lat,lon,obs,qtd_c,qtd_ci,qtd_nc,qtd_na,conformidade,pdf_path,usuario_id,usuario_email,enviada_em").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo", { ascending: false }).limit(10000)
+  ]);
+  if (meu !== pedido) return; // chegou resposta de um filtro mais novo
+  if (nc.error || lv.error) { $("#status").textContent = "erro: " + (nc.error || lv.error).message; return; }
+  await carregarTratativas();
+  if (meu !== pedido) return;
+  DADOS = { nc: nc.data, lv: lv.data }; carregadoEm = new Date();
+  if (INSP_SEL && !DADOS.lv.some((x) => x.id === INSP_SEL)) INSP_SEL = null;
+  montarOpcoes(); render();
+}
+async function carregarTratativas(){
+  const { data, error } = await sb.from("nc_tratativas").select("*").order("id").limit(20000);
+  TRAT = new Map();
+  if (error) return;   // banco ainda sem a tabela: segue sem histórico
+  for (const t of data) { if (!TRAT.has(t.nc_id)) TRAT.set(t.nc_id, []); TRAT.get(t.nc_id).push(t); }
+}
+function montarOpcoes(){
+  const todos = [...DADOS.nc, ...DADOS.lv];
+  for (const [id, campo] of [["fProjeto","projeto"],["fExecutora","executora"],["fLocal","local"],["fInspetor","inspetor"]]) {
+    const sel = $("#" + id), atual = sel.value;
+    const vals = [...new Set(todos.map((x) => x[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    sel.innerHTML = `<option value="">Todos</option>` + vals.map((v) => `<option${v === atual ? " selected" : ""}>${esc(v)}</option>`).join("");
+  }
+}
+const aberto = (x) => x.status === "Aberta" || x.status === "Em atendimento" || x.status === "Encerramento solicitado";
+const PEDIDO = "Encerramento solicitado";
+const avaliador = () => PERFIL.papel === "inspetor" || PERFIL.papel === "admin";
+const podeSolicitar = (x) => (PERFIL.papel === "executora" || PERFIL.papel === "admin") && x.tipo === "NC" && (x.status === "Aberta" || x.status === "Em atendimento");
+const ROT_TRAT = { solicitacao: "Pedido de encerramento", aceite: "Encerramento aceito", rejeicao: "Pedido rejeitado" };
+const dataHoraBR = (iso) => { const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " " + d.toTimeString().slice(0, 5); };
+const vencida = (x) => x.tipo === "NC" && aberto(x) && x.prazo_limite && x.prazo_limite < hojeISO();
+function filtroComum(x, origem){
+  for (const [id, campo] of [["fProjeto","projeto"],["fExecutora","executora"],["fLocal","local"],["fInspetor","inspetor"]]) {
+    const v = $("#" + id).value; if (v && x[campo] !== v) return false;
+  }
+  const og = $("#fOrigem").value; if (og && origem !== og) return false;
+  const busca = $("#fBusca").value.trim().toLowerCase();
+  if (busca && !Object.values(x).some((v) => v != null && String(v).toLowerCase().includes(busca))) return false;
+  return true;
+}
+function filtrar(){
+  const lv = DADOS.lv.filter((x) => filtroComum(x, x.tipo));
+  const ncBase = DADOS.nc.filter((x) => filtroComum(x, x.tipo_inspecao));      // base dos indicadores
+  const st = $("#fStatus").value, gv = $("#fGrav").value, tp = $("#fTipo").value;
+  const nc = ncBase.filter((x) => {
+    if (INSP_SEL && x.lv_id !== INSP_SEL) return false;
+    if (tp && x.tipo !== tp) return false;
+    if (gv && x.gravidade !== gv) return false;
+    if (st === "__abertos") return aberto(x);
+    if (st === "__venc") return vencida(x);
+    return !st || x.status === st;
+  });
+  return { lv, nc, ncBase };
+}
+
+/* ---------- tela ---------- */
+function render(){
+  const { lv, nc, ncBase } = filtrar(); VIS = { lv, nc };
+  // indicadores
+  const lvs = lv.filter((x) => x.tipo !== "IA"), ias = lv.filter((x) => x.tipo === "IA");
+  const med = lvs.length ? lvs.reduce((a, x) => a + Number(x.conformidade || 0), 0) / lvs.length : null;
+  const abertos = ncBase.filter(aberto);
+  const k = [
+    ["Inspeções", fmt(lv.length), `${lvs.length} LV · ${ias.length} avulsa${ias.length === 1 ? "" : "s"}`],
+    ["Conformidade média (LVs)", med == null ? "—" : med.toFixed(1).replace(".", ",") + "%", ""],
+    ["Desvios em aberto", fmt(abertos.length), `de ${fmt(ncBase.length)} registrados`],
+    ["Vencidos", fmt(ncBase.filter(vencida).length), "abertos fora do prazo", ncBase.some(vencida)],
+    ["Críticos em aberto", fmt(abertos.filter((x) => x.gravidade === "Crítica").length), "", abertos.some((x) => x.gravidade === "Crítica")],
+    ["Corrigidos na hora (CI)", fmt(ncBase.filter((x) => x.tipo === "CI").length), ""],
+    ["Pedidos de encerramento", fmt(ncBase.filter((x) => x.status === PEDIDO).length), "aguardando avaliação", avaliador() && ncBase.some((x) => x.status === PEDIDO)]
+  ];
+  $("#kpis").innerHTML = k.map(([t, v, s, alerta]) => `<div class="kpi${alerta ? " alerta" : ""}"><b>${v}</b><span>${t}${s ? `<br>${s}` : ""}</span></div>`).join("");
+  // pedidos de encerramento aguardando o inspetor / admin (todos os carregados, sem filtros)
+  const pend = DADOS.nc.filter((x) => x.status === PEDIDO).length;
+  $("#pedidos").hidden = !(avaliador() && pend);
+  if (pend && avaliador()) $("#pedidos").innerHTML = `<b>📨 ${pend} pedido${pend === 1 ? "" : "s"} de encerramento aguardando avaliação</b><button class="btn sm" type="button" id="verPedidos">Ver pedidos</button>`;
+  // gráficos (desvios em aberto, respeitando os filtros gerais)
+  const contar = (lista, chave) => { const m = new Map(); lista.forEach((x) => { const c = chave(x) || "—"; m.set(c, (m.get(c) || 0) + 1); }); return m; };
+  const porCrit = contar(abertos, (x) => x.gravidade);
+  barras("#gCrit", GRAVS.map((g) => [g, porCrit.get(g) || 0]), "gravidade");
+  const porGrupo = [...contar(abertos, (x) => x.grupo)].sort((a, b) => b[1] - a[1]);
+  const top = porGrupo.slice(0, 6); const resto = porGrupo.slice(6).reduce((a, x) => a + x[1], 0);
+  if (resto) top.push(["Outros grupos", resto]);
+  barras("#gGrupo", top, null);
+  // caixa de inspeções
+  $("#totInsp").textContent = `(${fmt(lv.length)})`;
+  $("#listaInsp").innerHTML = lv.length ? lv.map(cartaoInsp).join("") : `<div class="vazio">Nenhuma inspeção com estes filtros.</div>`;
+  // caixa de desvios
+  const st = $("#fStatus").value;
+  const sel = INSP_SEL && DADOS.lv.find((x) => x.id === INSP_SEL);
+  $("#tituloDesv").firstChild.textContent = (st === "__abertos" ? "Desvios em aberto" : st === "__venc" ? "Desvios vencidos" : "Desvios") + " ";
+  $("#totDesv").textContent = `(${fmt(nc.length)})`;
+  $("#chipInsp").innerHTML = sel ? `<span class="chip">Só da inspeção ${esc(sel.codigo)}<button type="button" id="limparInsp" aria-label="Mostrar todas">×</button></span>` : "";
+  if ($("#limparInsp")) $("#limparInsp").onclick = () => { INSP_SEL = null; render(); };
+  $("#listaDesv").innerHTML = nc.length ? nc.map(cartaoNC).join("") : `<div class="vazio">${st === "__abertos" ? "Nenhum desvio em aberto com estes filtros. 👍" : "Nenhum desvio com estes filtros."}</div>`;
+  $("#status").textContent = carregadoEm ? "atualizado às " + carregadoEm.toTimeString().slice(0, 5) : "";
+}
+function barras(alvo, dados, tagClasse){
+  const max = Math.max(1, ...dados.map((d) => d[1]));
+  const tot = dados.reduce((a, d) => a + d[1], 0);
+  $(alvo).innerHTML = tot ? dados.map(([r, n]) => `<div class="barra" title="${esc(r)}: ${n} desvio${n === 1 ? "" : "s"} em aberto">
+      <span class="rot">${tagClasse ? `<span class="tag ${esc(r)}">${esc(r)}</span>` : esc(r)}</span>
+      <span class="trilho"><span class="v" style="display:block;width:${n ? Math.max(2, (n / max) * 100) : 0}%"></span></span>
+      <span class="n">${n}</span></div>`).join("")
+    : `<div class="semdados">Nenhum desvio em aberto.</div>`;
+}
+function cabecalho(x){
+  return `${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0,5) : ""} · ${esc(x.projeto)} · ${esc(x.executora)} · ${esc(x.atividade)} · ${esc(x.local)}${x.km ? " · km " + esc(x.km) : ""} · Inspetor: ${esc(x.inspetor)}${x.encarregado ? " · Encarregado: " + esc(x.encarregado) : ""}`;
+}
+function cartaoInsp(x){
+  const admin = PERFIL.papel === "admin", meu = x.usuario_id === PERFIL.id;
+  const desv = DADOS.nc.filter((n) => n.lv_id === x.id), ab = desv.filter(aberto).length;
+  return `<div class="item lv${INSP_SEL === x.id ? " sel" : ""}">
+    <div class="l1"><span class="cod">${esc(x.codigo)}</span>${x.tipo === "IA"
+      ? `<span class="tag">Avulsa</span><span class="tag NC">${x.qtd_nc} apontamento${x.qtd_nc === 1 ? "" : "s"}</span>`
+      : `<span class="tag">${x.importada ? "LV · versão antiga" : "LV"}</span><span class="tag">${x.conformidade == null ? "—" : String(x.conformidade).replace(".", ",") + "%"}</span><span class="tag NC">NC ${x.qtd_nc}</span><span class="tag CI">CI ${x.qtd_ci}</span><span class="tag">C ${x.qtd_c} · NA ${x.qtd_na}</span>`}</div>
+    <div class="meta">${cabecalho(x)}</div>
+    ${x.obs ? `<div class="txt"><b>Observações</b>${esc(x.obs)}</div>` : ""}
+    <div class="acts">
+      ${desv.length ? `<button class="btn sec sm" type="button" data-verdesv="${esc(x.id)}">Ver desvios (${ab} em aberto)</button>` : ""}
+      ${x.pdf_path ? `<button class="btn sec sm" type="button" data-pdf="${esc(x.pdf_path)}">PDF</button>` : ""}
+      ${x.lat != null ? `<a class="btn sec sm" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.lat},${x.lon}">Mapa</a>` : ""}
+      ${(admin || meu) && !x.importada ? `<a class="btn sec sm" href="${x.tipo === "IA" ? "avulso.html" : "lv.html"}?editar=${encodeURIComponent(x.id)}">Editar</a>` : ""}
+      ${admin ? `<button class="btn sec sm" type="button" style="color:var(--nc)" data-apagar="${esc(x.id)}">Apagar</button>` : ""}
+    </div>
+  </div>`;
+}
+function cartaoNC(x){
+  const admin = PERFIL.papel === "admin";
+  const prazo = x.tipo === "NC" && x.prazo_limite ? `<span class="tag${vencida(x) ? " venc" : ""}">${vencida(x) ? "Vencido · " : "Prazo "}${dataBR(x.prazo_limite)}</span>` : "";
+  const nf = (x.fotos?.length || 0) + (x.fotos_correcao?.length || 0);
+  return `<div class="item${x.tipo === "CI" ? " ci" : ""}">
+    <div class="l1"><span class="cod">${esc(x.codigo)}</span><span class="tag ${x.tipo}">${x.tipo}</span>${x.gravidade ? `<span class="tag ${esc(x.gravidade)}">${esc(x.gravidade)}</span>` : ""}${prazo}<span class="tag ${esc(x.status)}">${esc(x.status)}</span></div>
+    <div class="meta">${cabecalho(x)}</div>
+    <div class="perg">${x.tipo_inspecao === "IA" ? `Inspeção avulsa · ${esc(x.grupo)}` : `${esc(x.item)} · ${esc(x.grupo)} — ${esc(x.pergunta)}`}</div>
+    <div class="txt"><b>Descrição</b>${esc(x.descricao)}</div>
+    ${x.tipo === "NC" ? `<div class="txt"><b>${x.tipo_inspecao === "IA" ? "Recomendação de correção" : "Sugestão de correção"}</b>${esc(x.sugestao)}</div>` : `<div class="txt"><b>Ações corretivas</b>${esc(x.acoes)}</div>`}
+    ${ultimaTratativa(x)}
+    <div class="fotos" id="fotos${x.id}"></div>
+    <div class="acts">
+      ${botaoTratativa(x)}
+      ${nf ? `<button class="btn sec sm" type="button" data-fotos="${x.id}">Ver fotos (${nf})</button>` : ""}
+      ${x.pdf_path ? `<button class="btn sec sm" type="button" data-pdf="${esc(x.pdf_path)}">PDF da inspeção</button>` : ""}
+      ${admin && x.tipo === "NC" ? `<label class="hint">Situação: <select data-status="${x.id}">${["Aberta","Em atendimento",PEDIDO,"Encerrada","Versão antiga"].map((s) => `<option${s === x.status ? " selected" : ""}>${s}</option>`).join("")}</select></label>` : ""}
+    </div>
+  </div>`;
+}
+
+function ultimaTratativa(x){
+  const h = TRAT.get(x.id); if (!h?.length) return "";
+  const t = h[h.length - 1];
+  return `<div class="ult"><b>${ROT_TRAT[t.tipo]}</b>${esc(t.usuario_nome || "")} · ${dataHoraBR(t.criado_em)}${t.anexos?.length ? ` · 📎 ${t.anexos.length}` : ""}<br>${esc(t.texto.length > 220 ? t.texto.slice(0, 220) + "…" : t.texto)}</div>`;
+}
+function botaoTratativa(x){
+  const n = TRAT.get(x.id)?.length || 0;
+  if (podeSolicitar(x)) return `<button class="btn sm" type="button" data-trat="${x.id}">Responder e solicitar encerramento</button>`;
+  if (x.status === PEDIDO && avaliador()) return `<button class="btn sm" type="button" data-trat="${x.id}" style="background:#14539a">Avaliar pedido de encerramento</button>`;
+  return n ? `<button class="btn sec sm" type="button" data-trat="${x.id}">Histórico da tratativa (${n})</button>` : "";
+}
+
+/* ---------- tratativa: pedido de encerramento e avaliação ---------- */
+let NC_ABERTA = null;
+async function abrirTratativa(id){
+  const x = DADOS.nc.find((r) => r.id === id); if (!x) return; NC_ABERTA = x;
+  $("#mCod").textContent = x.codigo;
+  $("#mMeta").innerHTML = `${cabecalho(x)} · <span class="tag ${esc(x.status)}">${esc(x.status)}</span>`;
+  $("#mDesc").innerHTML = `<div class="perg">${x.tipo_inspecao === "IA" ? `Inspeção avulsa · ${esc(x.grupo)}` : `${esc(x.item)} · ${esc(x.grupo)} — ${esc(x.pergunta)}`}</div><b>Descrição</b>${esc(x.descricao)}${x.sugestao ? `<div class="txt"><b>Sugestão de correção</b>${esc(x.sugestao)}</div>` : ""}`;
+  const h = TRAT.get(x.id) || [];
+  $("#mHist").innerHTML = h.length ? h.map((t) => `<div class="ev ${t.tipo}"><div class="q"><b>${ROT_TRAT[t.tipo]}</b> · ${esc(t.usuario_nome || "")}${t.papel ? " (" + esc(t.papel) + ")" : ""} · ${dataHoraBR(t.criado_em)}</div><div class="t">${esc(t.texto)}</div>${t.anexos?.length ? `<div class="anx" data-anx="${t.id}">carregando anexos…</div>` : ""}</div>`).join("")
+    : `<div class="hint">Ainda não há respostas nesta observação.</div>`;
+  let form = "";
+  if (podeSolicitar(x)) form = `<label class="f">O que foi corrigido (obrigatório)<textarea id="tTexto" placeholder="Descreva a correção feita, onde e quando."></textarea></label>
+      <label class="f" style="margin-top:8px">Evidências (fotos ou PDF, até 8 arquivos)<input type="file" id="tArq" multiple accept="image/*,application/pdf"></label>
+      <div class="btns"><button class="btn" type="button" id="tEnviar">Solicitar encerramento</button></div><p class="hint" id="tMsg"></p>`;
+  else if (x.status === PEDIDO && avaliador()) form = `<label class="f">Resposta ao pedido (obrigatória)<textarea id="tTexto" placeholder="Ex.: verificado em campo, correção adequada. / Faltou evidência de…"></textarea></label>
+      <div class="btns"><button class="btn ok" type="button" id="tAceitar">Aceitar e encerrar</button><button class="btn no" type="button" id="tRejeitar">Rejeitar (volta para Aberta)</button></div><p class="hint" id="tMsg"></p>`;
+  else if (x.status === PEDIDO) form = `<p class="hint">Pedido de encerramento enviado. Aguardando a avaliação do inspetor ou do administrador.</p>`;
+  else if (PERFIL.papel === "executora" && x.status === "Encerrada") form = `<p class="hint">Observação encerrada.</p>`;
+  else if (PERFIL.papel === "executora") form = `<p class="hint">Esta observação não está aberta para pedido de encerramento (situação: ${esc(x.status)}).</p>`;
+  $("#mForm").innerHTML = form; $("#mForm").hidden = !form;
+  $("#modal").hidden = false; document.body.style.overflow = "hidden";
+  // anexos (links temporários)
+  for (const t of h.filter((t) => t.anexos?.length)) {
+    const box = document.querySelector(`[data-anx="${t.id}"]`);
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(t.anexos, 3600);
+    if (!box) continue;
+    if (error) { box.textContent = "Não foi possível carregar os anexos."; continue; }
+    box.innerHTML = data.map((d, i) => !d.signedUrl ? "" : /\.pdf$/i.test(t.anexos[i])
+      ? `<a class="btn sec sm" href="${esc(d.signedUrl)}" target="_blank" rel="noopener">📄 PDF ${i + 1}</a>`
+      : `<a href="${esc(d.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(d.signedUrl)}" alt="Evidência ${i + 1}"></a>`).join("");
+  }
+}
+function fecharTratativa(){ $("#modal").hidden = true; document.body.style.overflow = ""; NC_ABERTA = null; }
+$("#mFechar").addEventListener("click", fecharTratativa);
+$("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") fecharTratativa(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal").hidden) fecharTratativa(); });
+
+// reduz fotos grandes (lado maior 1600 px, JPEG) antes de enviar
+async function prepararArquivo(f){
+  if (!f.type.startsWith("image/")) return { blob: f, ext: (f.name.split(".").pop() || "pdf").toLowerCase(), tipo: f.type || "application/pdf" };
+  try {
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.82));
+    return { blob, ext: "jpg", tipo: "image/jpeg" };
+  } catch { return { blob: f, ext: (f.name.split(".").pop() || "jpg").toLowerCase(), tipo: f.type }; }
+}
+const msgErro = (er) => String(er?.message || er).replace(/^[A-Z_]+:\s*/, "");
+async function enviarPedido(){
+  const x = NC_ABERTA, texto = $("#tTexto").value.trim(), arqs = [...($("#tArq").files || [])];
+  if (!texto) { $("#tMsg").textContent = "Descreva o que foi corrigido."; $("#tTexto").focus(); return; }
+  if (arqs.length > 8) { $("#tMsg").textContent = "Envie no máximo 8 arquivos."; return; }
+  if (arqs.some((f) => !f.type.startsWith("image/") && f.size > 10e6)) { $("#tMsg").textContent = "Cada PDF pode ter no máximo 10 MB."; return; }
+  const b = $("#tEnviar"); b.disabled = true;
+  const paths = [];
+  try {
+    for (let i = 0; i < arqs.length; i++) {
+      $("#tMsg").textContent = `Enviando evidência ${i + 1} de ${arqs.length}…`;
+      const p = await prepararArquivo(arqs[i]);
+      const path = `${x.lv_id}/evidencias/${x.id}/${Date.now()}_${i + 1}.${p.ext}`;
+      const { error } = await sb.storage.from(BUCKET).upload(path, p.blob, { contentType: p.tipo, upsert: false });
+      if (error) throw error;
+      paths.push(path);
+    }
+    $("#tMsg").textContent = "Registrando o pedido…";
+    const { error } = await sb.rpc("solicitar_encerramento", { p_nc: x.id, p_texto: texto, p_anexos: paths });
+    if (error) throw error;
+    fecharTratativa(); await carregar();
+    alert("Pedido de encerramento enviado. O inspetor ou o administrador vai avaliar.");
+  } catch (er) { $("#tMsg").textContent = "Não foi possível enviar: " + msgErro(er); b.disabled = false; }
+}
+async function avaliarPedido(aceitar){
+  const x = NC_ABERTA, texto = $("#tTexto").value.trim();
+  if (!texto) { $("#tMsg").textContent = "Escreva a resposta ao pedido."; $("#tTexto").focus(); return; }
+  if (!confirm(aceitar ? "Aceitar o pedido e ENCERRAR esta observação?" : "Rejeitar o pedido? A observação volta para Aberta e a executora verá a sua resposta.")) return;
+  $("#tAceitar").disabled = $("#tRejeitar").disabled = true; $("#tMsg").textContent = "Gravando…";
+  const { error } = await sb.rpc("avaliar_encerramento", { p_nc: x.id, p_aceitar: aceitar, p_texto: texto });
+  if (error) { $("#tMsg").textContent = "Não foi possível gravar: " + msgErro(error); $("#tAceitar").disabled = $("#tRejeitar").disabled = false; return; }
+  fecharTratativa(); await carregar();
+}
+$("#mForm").addEventListener("click", (e) => {
+  if (e.target.id === "tEnviar") enviarPedido();
+  else if (e.target.id === "tAceitar") avaliarPedido(true);
+  else if (e.target.id === "tRejeitar") avaliarPedido(false);
+});
+
+// apaga uma pasta do armazenamento, incluindo subpastas (ex.: evidências)
+async function removerPasta(prefixo){
+  const { data, error } = await sb.storage.from(BUCKET).list(prefixo, { limit: 1000 });
+  if (error) throw error;
+  const arquivos = [];
+  for (const a of data || []) {
+    if (a.id) arquivos.push(`${prefixo}/${a.name}`);
+    else await removerPasta(`${prefixo}/${a.name}`);
+  }
+  if (arquivos.length) { const r = await sb.storage.from(BUCKET).remove(arquivos); if (r.error) throw r.error; }
+}
+
+/* ---------- ações ---------- */
+async function urlAssinada(path){ const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 3600); if (error) throw error; return data.signedUrl; }
+document.addEventListener("click", async (e) => {
+  const tr = e.target.closest("[data-trat]");
+  if (tr) { abrirTratativa(Number(tr.dataset.trat)); return; }
+  if (e.target.id === "verPedidos") { INSP_SEL = null; $("#fStatus").value = PEDIDO; render(); $("#listaDesv").closest(".caixa").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const vd = e.target.closest("[data-verdesv]");
+  if (vd) { INSP_SEL = vd.dataset.verdesv; $("#fStatus").value = ""; render(); $("#listaDesv").closest(".caixa").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const pdf = e.target.closest("[data-pdf]");
+  if (pdf) { const w = window.open("", "_blank"); try { const u = await urlAssinada(pdf.dataset.pdf); if (w) w.location = u; else location.href = u; } catch (er) { if (w) w.close(); alert("Não foi possível abrir o PDF: " + er.message); } return; }
+  const ap = e.target.closest("[data-apagar]");
+  if (ap) {
+    const lv = DADOS.lv.find((r) => r.id === ap.dataset.apagar);
+    if (!confirm(`Apagar definitivamente a inspeção ${lv.codigo}, com os desvios, as fotos e o PDF?\n\nNão dá para desfazer.`)) return;
+    ap.disabled = true; ap.textContent = "Apagando…";
+    try {
+      await removerPasta(lv.id);   // fotos, PDF e evidências da executora
+      if (lv.pdf_path && !lv.pdf_path.startsWith(lv.id + "/")) await sb.storage.from(BUCKET).remove([lv.pdf_path]);   // PDF de LV importada
+      const { error } = await sb.from("lvs").delete().eq("id", lv.id);
+      if (error) throw error;
+      await carregar();
+    } catch (er) { alert("Não foi possível apagar: " + er.message); ap.disabled = false; ap.textContent = "Apagar"; }
+    return;
+  }
+  const bf = e.target.closest("[data-fotos]");
+  if (bf) {
+    const x = DADOS.nc.find((r) => String(r.id) === bf.dataset.fotos); const box = $("#fotos" + x.id);
+    bf.disabled = true; bf.textContent = "Carregando…";
+    const paths = [...(x.fotos || []), ...(x.fotos_correcao || [])];
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(paths, 3600);
+    if (error) { alert("Erro ao carregar fotos: " + error.message); bf.disabled = false; bf.textContent = "Ver fotos"; return; }
+    box.innerHTML = data.filter((d) => d.signedUrl).map((d, i) => `<a href="${esc(d.signedUrl)}" target="_blank" rel="noopener" title="${i < (x.fotos?.length || 0) ? "Foto do desvio" : "Foto da correção"}"><img src="${esc(d.signedUrl)}" alt=""></a>`).join("");
+    bf.remove();
+  }
+});
+$("#listaDesv").addEventListener("change", async (e) => {
+  const s = e.target.closest("[data-status]"); if (!s) return;
+  const id = Number(s.dataset.status); const x = DADOS.nc.find((r) => r.id === id); const antes = x.status;
+  s.disabled = true;
+  const { error } = await sb.from("nao_conformidades").update({ status: s.value, atualizada_em: new Date().toISOString() }).eq("id", id);
+  s.disabled = false;
+  if (error) { alert("Não foi possível alterar: " + error.message); s.value = antes; return; }
+  x.status = s.value; render();
+});
+
+/* ---------- apagar testes (admin, modo teste) ---------- */
+$("#btnApagarTestes").addEventListener("click", async () => {
+  const { data: lvs, error } = await sb.from("lvs").select("id,codigo").eq("teste", true);
+  if (error) { alert("Erro: " + error.message); return; }
+  if (!lvs.length) { alert("Não há inspeções de teste no banco."); return; }
+  if (!confirm(`Apagar DEFINITIVAMENTE as ${lvs.length} inspeções de teste (de todos os usuários e de qualquer data), com desvios, fotos e PDFs?\n\nAs inspeções reais não são afetadas.`)) return;
+  const b = $("#btnApagarTestes"); b.disabled = true;
+  try {
+    let i = 0;
+    for (const lv of lvs) {
+      b.textContent = `Apagando ${++i}/${lvs.length}…`;
+      await removerPasta(lv.id);
+    }
+    const { error: e2 } = await sb.from("lvs").delete().eq("teste", true);
+    if (e2) throw e2;
+    alert(`Pronto: ${lvs.length} inspeç${lvs.length === 1 ? "ão" : "ões"} de teste apagada${lvs.length === 1 ? "" : "s"}, com desvios, fotos e PDFs. Para limpar também os rascunhos de teste do aparelho, desligue o modo teste no fim desta página.`);
+    await carregar();
+  } catch (er) { alert("Não foi possível apagar tudo: " + er.message + "\nTente de novo."); }
+  finally { b.disabled = false; b.textContent = "Apagar todos os testes"; }
+});
+
+/* ---------- CSV ---------- */
+function csv(linhas, colunas){
+  const cel = (v) => { if (v == null) return ""; if (Array.isArray(v)) v = v.join(" | "); v = String(v); return /[";\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+  return "﻿" + [colunas.map(([, t]) => t).join(";"), ...linhas.map((l) => colunas.map(([k, , fn]) => cel(fn ? fn(l) : l[k])).join(";"))].join("\r\n");
+}
+function baixarCsv(nome, conteudo){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([conteudo], { type: "text/csv;charset=utf-8" }));
+  a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+const num = (v) => v == null ? "" : String(v).replace(".", ",");
+const hora = (x) => x.hora ? String(x.hora).slice(0,5) : "";
+$("#csvDesv").addEventListener("click", () => baixarCsv(`Desvios_SP-123_${hojeISO()}.csv`, csv(VIS.nc, [
+  ["codigo","Código do desvio"],["origem","Origem",(x)=>x.tipo_inspecao === "IA" ? "Inspeção avulsa" : "LV"],["tipo","Tipo"],["status","Situação"],["codigo_lv","Código da inspeção"],
+  ["data","Data",(x)=>dataBR(x.data)],["hora","Hora",hora],["projeto","Projeto"],["executora","Executora"],["atividade","Frente / Atividade"],["local","Local"],["km","Km"],
+  ["encarregado","Encarregado"],["inspetor","Inspetor"],["lat","Latitude",(x)=>num(x.lat)],["lon","Longitude",(x)=>num(x.lon)],["item","Item"],["grupo","Grupo / Tema"],
+  ["pergunta","Pergunta"],["descricao","Descrição"],["sugestao","Sugestão / Recomendação de correção"],["acoes","Ações corretivas (CI)"],["gravidade","Criticidade"],
+  ["prazo_dias","Prazo (dias)"],["prazo_limite","Prazo limite",(x)=>dataBR(x.prazo_limite)],["venc","Vencido",(x)=>vencida(x) ? "Sim" : ""],
+  ["trat","Tratativas (histórico)",(x)=>(TRAT.get(x.id) || []).map((t) => `${dataHoraBR(t.criado_em)} · ${ROT_TRAT[t.tipo]} · ${t.usuario_nome || ""}: ${t.texto}${t.anexos?.length ? ` [${t.anexos.length} anexo(s)]` : ""}`).join(" || ")]])));
+$("#csvInsp").addEventListener("click", () => baixarCsv(`Inspecoes_SP-123_${hojeISO()}.csv`, csv(VIS.lv, [
+  ["codigo","Código"],["tipo","Tipo",(x)=>x.tipo === "IA" ? "Inspeção avulsa" : "LV"],["data","Data",(x)=>dataBR(x.data)],["hora","Hora",hora],["projeto","Projeto"],
+  ["executora","Executora"],["atividade","Frente / Atividade"],["local","Local"],["km","Km"],["encarregado","Encarregado"],["inspetor","Inspetor"],
+  ["lat","Latitude",(x)=>num(x.lat)],["lon","Longitude",(x)=>num(x.lon)],["qtd_c","C"],["qtd_ci","CI"],["qtd_nc","NC / apontamentos"],["qtd_na","NA"],
+  ["conformidade","Conformidade (%)",(x)=>num(x.conformidade)],["obs","Observações gerais"]])));
+
+/* ---------- filtros: aplicam sozinhos ---------- */
+for (const id of ["fOrigem","fProjeto","fExecutora","fLocal","fInspetor","fStatus","fGrav","fTipo"]) $("#" + id).addEventListener("change", render);
+let tBusca; $("#fBusca").addEventListener("input", () => { clearTimeout(tBusca); tBusca = setTimeout(render, 200); });
+$("#fDe").addEventListener("change", carregar); $("#fAte").addEventListener("change", carregar);
+$("#btnLimpar").addEventListener("click", () => {
+  for (const id of ["fOrigem","fProjeto","fExecutora","fLocal","fInspetor","fGrav","fTipo","fBusca"]) $("#" + id).value = "";
+  $("#fStatus").value = "__abertos"; INSP_SEL = null;
+  $("#fDe").value = diasAtras(90); $("#fAte").value = hojeISO(); carregar();
+});
+// ao voltar para a aba (ex.: depois de editar uma LV), atualiza sozinho
+document.addEventListener("visibilitychange", () => { if (!document.hidden && PERFIL && carregadoEm && Date.now() - carregadoEm > 60000) carregar(); });
+
 iniciar();
 </script>
 </body>
