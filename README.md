@@ -1,0 +1,112 @@
+# LV SST · SP-123 — versão online
+
+| Arquivo | O que é |
+|---|---|
+| `index.html` | **Tela de início**, com login e as opções: *Aplicar nova LV*, *Registrar desvio avulso* e *Painel*, mais a chave **Modo teste**. O papel `consulta` vê só o Painel. |
+| `lv.html` | A LV de pauta fixa. Ao concluir, gera o PDF como antes e envia a LV completa, as fotos e o PDF ao banco. |
+| `avulso.html` | Inspeção aberta / desvio avulso: cabeçalho e apontamentos livres. Ao finalizar, gera o PDF e envia ao banco. |
+| `consulta.html` | **Painel**, que abre direto, sem botão de consulta: filtros que aplicam sozinhos, indicadores (inspeções, conformidade média, desvios em aberto, vencidos, críticos), gráficos dos desvios em aberto por criticidade e por grupo/tema, a caixa **Inspeções** e a caixa **Desvios em aberto**, com fotos, PDF e CSV. |
+| `supabase/schema.sql` | Cria o banco: tabelas, permissões, funções e a pasta de fotos/PDFs. |
+
+# Go-live · passo a passo
+
+**Etapa A** prepara o banco e as páginas. **Etapa B** é um ensaio em modo teste. **Etapa C** é a virada para o uso real.
+
+## Etapa A · Preparar
+
+### A1. Banco no Supabase
+> ✓ **Itens 1 e 3 já feitos pelo Claude em 26/11/2026** (projeto `fvmidzcpdtjzddmwwrox`): banco criado, alertas de segurança tratados e ensaio de gravação concluído sem deixar dados. As instruções abaixo ficam para referência, caso precise recriar o projeto.
+
+1. No projeto do Supabase (região **South America (São Paulo)**), menu **SQL Editor › New query**: cole todo o `supabase/schema.sql` › **Run** › deve aparecer "Success".
+   *Com o conector do Supabase ligado no Claude, este passo pode ser feito pelo Claude.*
+2. *(Recomendado, não obrigatório)* **Authentication › Sign In / Providers**: desligue **"Allow new users to sign up"**. Mesmo com essa chave ligada, o banco já está protegido: todo usuário novo nasce **inativo** e não vê nada até um admin marcar `ativo` = ✓ em **Table Editor › perfis**.
+3. **Project Settings › API Keys**: copie a **Project URL** e a chave **publishable** (ou **anon public**). Nunca use a chave `secret`/`service_role` nas páginas.
+
+### A2. Usuários
+1. **Authentication › Users › Add user › Create new user**: e-mail e senha, com **Auto Confirm User** marcado. Comece por você.
+2. **Table Editor › perfis**: para cada usuário, ajuste:
+   - `nome`: nome completo. É o que vai no campo Inspetor e no PDF.
+   - `papel`:
+     - `inspetor`: preenche e envia, vê tudo e edita as próprias inspeções, mesmo depois de enviadas. Não apaga nem muda a situação dos desvios.
+     - `consulta`: só vê (ex.: DER, cliente).
+     - `admin`: faz tudo, inclusive editar e apagar qualquer inspeção, mudar a situação dos desvios e apagar os testes. **Coloque você como `admin`.**
+   - `ativo`: **marque ✓ para liberar o acesso** (todo usuário novo nasce inativo). Desmarque para bloquear alguém sem apagar o histórico.
+3. Senha esquecida: **Authentication › Users › (usuário) › Send password recovery**, ou apague e crie de novo.
+
+### A3. Configurar as páginas
+> ✓ **Já feito**: os quatro arquivos deste pacote já estão com a URL e a chave publishable do projeto.
+
+Nos **quatro** arquivos (`index.html`, `lv.html`, `avulso.html`, `consulta.html`), troque estas duas linhas pelos valores do passo A1.3:
+
+```js
+const SUPABASE_URL = "COLE_AQUI_A_URL_DO_PROJETO";
+const SUPABASE_KEY = "COLE_AQUI_A_CHAVE_PUBLISHABLE_OU_ANON";
+```
+
+A chave publishable pode ficar visível: sem login ela não dá acesso a nada. Quem protege os dados são as regras do banco.
+
+### A4. Publicar no GitHub Pages
+1. GitHub › **New repository** (ex.: `lv-sst`) › **Public** › Create. No plano gratuito, o Pages exige repositório público: o código fica visível, mas os dados ficam no Supabase, protegidos por login.
+2. **Add file › Upload files**: envie `index.html`, `lv.html`, `avulso.html`, `consulta.html`, `README.md` e a pasta `supabase` › **Commit changes**.
+3. **Settings › Pages**: *Source* = **Deploy from a branch**, *Branch* = **main** / **(root)** › Save.
+4. Em 1 ou 2 minutos, o endereço fica pronto: `https://SEU-USUARIO.github.io/lv-sst/`
+
+Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou faça o upload de novo › Commit.
+
+## Etapa B · Ensaio em modo teste
+
+1. Abra o endereço no celular, entre e use **Adicionar à tela de início**.
+2. Na tela de início, ligue **Modo teste**. Aparece a faixa amarela "MODO TESTE".
+3. Teste à vontade. Sugestão de roteiro:
+   - [ ] LV completa com NC, CI e fotos › concluir › PDF com marca "TESTE" e código `#T001_…`
+   - [ ] Desvio avulso com 2 apontamentos › finalizar
+   - [ ] LV sem internet (modo avião) › concluir › religar a internet › conferir que foi enviada sozinha
+   - [ ] Painel: filtros, "Ver desvios", fotos, PDF, CSV; mudar a situação de um desvio (admin)
+   - [ ] Editar uma inspeção pelo Painel, de outro aparelho
+   - [ ] Entrar com um usuário `inspetor` e um `consulta` e conferir o que cada um pode fazer
+4. Quando terminar: **Painel › Apagar todos os testes** (só admin). Isso remove do banco todas as inspeções de teste, com desvios, fotos e PDFs. As reais não são afetadas.
+5. Na tela de início, desligue o **Modo teste** e responda **OK** para apagar também os rascunhos e fotos de teste do aparelho. Faça isso em cada aparelho usado no teste.
+
+**O que o modo teste garante**
+- Código próprio: `#T001`, `#T002`…, com PDF marcado "TESTE".
+- Os testes não consomem o número real (#036) nem a ordem do dia.
+- Os testes ficam fora do Painel real, e as inspeções reais ficam fora do Painel de teste.
+- No aparelho, os rascunhos de teste ficam separados dos reais.
+- Depois de apagados, não sobra nada nas tabelas nem nos arquivos. Só os registros técnicos de acesso do próprio Supabase continuam lá, e eles expiram sozinhos.
+
+## Etapa C · Virada para o uso real
+
+1. Confirme que o **Modo teste está desligado** em todos os aparelhos: não pode aparecer a faixa amarela.
+2. Cadastre os demais usuários (A2) e mande a cada um o endereço, o e-mail e a senha.
+3. A primeira inspeção real recebe **#036**. LV e desvio avulso seguem a mesma sequência.
+4. Nas primeiras semanas, confira no Painel se tudo chega, e de vez em quando exporte os CSV como cópia de segurança.
+
+## Como funciona no dia a dia
+
+- **Login**: o inspetor entra uma vez. O aparelho lembra o acesso e o nome do inspetor é preenchido sozinho.
+- **Sem sinal em campo**: a LV continua funcionando e salvando no aparelho, como antes. Ao concluir sem internet, a LV fica marcada como **"⚠ Ainda não enviada ao banco"** e é enviada sozinha quando a conexão voltar. Também dá para tocar em **Enviar ao banco** na faixa verde.
+- **Proteção**: se a LV concluída ainda não foi enviada, a página avisa antes de "Nova LV" ou de sair.
+- **Código da inspeção** (LV e avulsa): `#036_SP-123-LVI-SST-26.11.26-2_Pavimentação`
+  - `#036`: número da aplicação, sequencial geral (LV e avulsa), começando em **#036**. Com internet, o banco sugere o próximo número e recusa números repetidos. Sem internet, a página sugere o próximo número pelo histórico do aparelho: confira antes de concluir.
+  - `26.11.26`: data (AA.MM.DD).
+  - `-2`, `-3`…: só a partir da 2ª inspeção do mesmo dia (a 1ª fica sem sufixo). Com internet, a ordem do dia também é sugerida pelo banco.
+  - `_Pavimentação`: a frente/atividade, com espaços trocados por `_`.
+  - Para mudar o número inicial, troque `35` na função `proxima_numero` do `schema.sql` e `NUMERO_INICIAL` no `lv.html` e no `avulso.html`.
+- **Correção**: o autor pode corrigir a própria LV a qualquer momento, e o administrador pode corrigir qualquer uma. Só o **administrador** apaga.
+  - **No aparelho onde a LV foi feita**: faixa verde › **Reabrir para correção**.
+  - **De qualquer aparelho**: no Painel, caixa *Inspeções* › **Editar**. Vale para LV e para desvio avulso. O botão aparece nas LVs do próprio usuário, e em todas para o admin. A LV abre no app com as fotos, em modo de correção. Ao concluir de novo, o registro é atualizado e o inspetor original é mantido. Itens que deixaram de ser NC saem da lista, e a situação das NCs que continuam é mantida.
+  - **Apagar**: no Painel › **Apagar**. Remove a LV, as NCs, as fotos e o PDF, sem volta.
+- **CI** (correção imediata) entra na lista já como **Encerrada**. Respostas C e NA ficam só na LV completa.
+- **Código do desvio**:
+  - da LV = código da LV + grupo.item, ex.: `#036_SP-123-LVI-SST-26.11.26_Pavimentação-03.05`;
+  - do avulso = código da inspeção + número do apontamento, ex.: `#037_SP-123-LVI-SST-26.11.26-2_Drenagem-A01`.
+- **Desvio avulso depois de finalizado**: continua editável no aparelho. Qualquer alteração fica marcada como **"⚠ Alterações ainda não enviadas"** até você tocar em *Finalizar* de novo (gera o PDF e envia) ou em *Enviar ao banco*. Pode ser finalizado sem apontamentos, e aí o PDF registra que nenhum desvio foi identificado.
+- **Tela de início**: avisa se há LV ou inspeção avulsa concluída neste aparelho que ainda não foi enviada ao banco.
+
+## Onde ficam os dados
+
+- **Table Editor › lvs**: uma linha por inspeção, com o cabeçalho em colunas. A coluna `tipo` diz `LV` ou `IA` (inspeção avulsa), e o campo `respostas` traz as respostas da LV ou os apontamentos do avulso.
+- **Table Editor › nao_conformidades**: uma linha por NC/CI da LV ou por apontamento do avulso. A visão `vw_nao_conformidades` junta cada uma com o cabeçalho, e a coluna `tipo_inspecao` diz a origem.
+- **Storage › lv-arquivos**: uma pasta por inspeção, com as fotos (JPEG comprimido, cerca de 150 a 300 KB cada) e o PDF.
+- O plano Free tem 500 MB de banco e 1 GB de arquivos. O banco ocupa pouco; o limite que pesa é o das fotos (aprox. 3 a 5 mil fotos). O Free também **pausa o projeto após 7 dias sem uso** (reativa com um clique no painel). Para uso contínuo na obra, considere o plano Pro.
+- Backup: no Painel, botões **CSV** das caixas. Para baixar as fotos e PDFs, use **Storage › lv-arquivos** (download por pasta).

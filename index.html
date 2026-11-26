@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1d1f">
+<title>SST · SP-123</title>
+<style>
+:root{--ink:#1d1d1f;--mut:#6b6b70;--line:#e3e3e6;--bg:#f4f4f6;--c:#1b6e2d;--nc:#c62828}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header.top{position:sticky;top:0;z-index:10;background:var(--ink);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.logo{background:#fff;color:#000;font-weight:800;padding:2px 6px;font-size:13px}
+header.top h1{font-size:15px;margin:0;font-weight:600;flex:1}
+.usr{font:inherit;font-size:12px;background:transparent;color:#ddd;border:1px solid #555;border-radius:14px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+.ola{font-size:18px;font-weight:600;margin:4px 0 2px}.sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+.opc{display:flex;align-items:center;gap:14px;background:#fff;border-radius:12px;padding:18px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-decoration:none;color:var(--ink);border-left:5px solid var(--ink)}
+.opc .ic{font-size:28px;width:36px;text-align:center}
+.opc b{display:block;font-size:17px}.opc span{font-size:13px;color:var(--mut)}
+.opc.lv{border-left-color:var(--c)}.opc.av{border-left-color:var(--nc)}.opc.cs{border-left-color:#1e6fd0}
+.aviso{background:#fde2e1;border:1px solid #f3b5b2;color:#8a1111;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.aviso a{color:#8a1111;font-weight:700}
+.login{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.lbox{background:#fff;border-radius:12px;padding:22px 20px;width:100%;max-width:380px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.lbox h2{font-size:17px;margin:10px 0 14px}
+label.f{display:block;margin-bottom:10px;font-size:12px;color:var(--mut)}
+input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #cfcfd4;border-radius:8px;padding:9px 10px;margin-top:3px}
+.btn{font:inherit;font-size:15px;border:0;border-radius:8px;padding:10px 14px;background:var(--ink);color:#fff;cursor:pointer;width:100%;margin-top:4px}
+.btn:disabled{opacity:.5}
+.hint{font-size:12px;color:var(--mut)}
+.faixateste{background:#ffd60a;color:#1d1d1f;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
+.teste{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:12px 16px;margin-top:18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.teste div{flex:1}.teste b{display:block;font-size:15px}.teste span{font-size:12px;color:var(--mut)}
+.sw{position:relative;width:48px;height:28px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:#cfcfd4;border-radius:14px;transition:.2s;cursor:pointer}
+.sw i:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+i{background:#e0a800}.sw input:checked+i:before{transform:translateX(20px)}
+</style>
+</head>
+<body>
+<header class="top"><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><button class="usr" id="btnUser" type="button" hidden></button></header>
+<div class="faixateste" id="faixaTeste" hidden>MODO TESTE · o que for registrado agora não conta na numeração e pode ser apagado depois</div>
+
+<main id="app" hidden>
+  <p class="ola" id="ola"></p>
+  <p class="sub" id="sub">O que você vai registrar?</p>
+  <div id="avisos"></div>
+  <a class="opc lv" href="lv.html" data-envia><span class="ic">📋</span><div><b>Aplicar nova LV</b><span>Lista de verificação de inspeção, com pauta fixa (C, NC, NA, CI)</span></div></a>
+  <a class="opc av" href="avulso.html" data-envia><span class="ic">⚠️</span><div><b>Registrar desvio avulso</b><span>Inspeção aberta: apontamentos livres, sem pauta fixa</span></div></a>
+  <a class="opc cs" href="consulta.html"><span class="ic">🔎</span><div><b>Painel</b><span>Indicadores, inspeções e desvios em aberto</span></div></a>
+  <label class="teste" id="boxTeste"><div><b>Modo teste</b><span>Para treinar e testar: código #T001…, PDF com marca “TESTE”, fora da numeração real. Apague tudo depois no Painel.</span></div><span class="sw"><input type="checkbox" id="swTeste"><i></i></span></label>
+  <p class="hint" style="margin-top:18px">Dica: no celular, use “Adicionar à tela de início” para abrir como aplicativo.</p>
+</main>
+
+<div class="login" id="login" hidden>
+  <form class="lbox" id="loginForm">
+    <span class="logo">JGP</span>
+    <h2>Supervisão de SST · Entrar</h2>
+    <label class="f">E-mail<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label class="f">Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit" id="lBtn">Entrar</button>
+    <p class="hint" id="lMsg"></p>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* Mesma URL e chave das outras páginas */
+const SUPABASE_URL = "https://fvmidzcpdtjzddmwwrox.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fUtdkm3BPxgaLMAQfGz40w_imqGqU7x";
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
+const sb = (window.supabase && !SUPABASE_URL.startsWith("COLE"))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "lvsst_auth" } })
+  : null;
+let PERFIL = ls.get("lvsst_perfil");
+const MODO_TESTE = (() => { try { return localStorage.getItem("lvsst_modo_teste") === "1"; } catch { return false; } })();
+const SUF = MODO_TESTE ? "_teste" : "";
+const CHAVES_TESTE = ["lvsst_estado_v1_teste","lvaberta_estado_v1_teste","lvsst_rascunhos_v1_teste","lvsst_historico_v1_teste"];
+async function limparTestesDoAparelho(){
+  // ids das inspeções de teste guardadas no aparelho -> apaga as fotos delas (IndexedDB) e as chaves
+  const ids = new Set();
+  for (const k of CHAVES_TESTE) { const t = localStorage.getItem(k) || ""; for (const m of t.matchAll(/"id":"((?:lv|ia)-[a-z0-9]+)"/g)) ids.add(m[1]); }
+  await new Promise((res) => {
+    try {
+      const r = indexedDB.open("lvsst_fotos", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("f");
+      r.onerror = () => res();
+      r.onsuccess = () => {
+        const st = r.result.transaction("f", "readwrite").objectStore("f"); const c = st.openKeyCursor ? st.openKeyCursor() : st.openCursor();
+        c.onsuccess = () => { const cur = c.result; if (!cur) return res(); if ([...ids].some((id) => String(cur.key).startsWith(id))) st.delete(cur.key); cur.continue(); };
+        c.onerror = () => res();
+      };
+    } catch { res(); }
+  });
+  CHAVES_TESTE.forEach((k) => ls.del(k));
+}
+
+async function iniciar(){
+  if (!sb) {
+    if (PERFIL && !SUPABASE_URL.startsWith("COLE")) { mostrarMenu(); return; }
+    mostrarLogin(SUPABASE_URL.startsWith("COLE") ? "Banco de dados ainda não configurado (veja o README)." : "Sem conexão. Conecte-se à internet para o primeiro acesso.");
+    return;
+  }
+  let ses = null;
+  try { ses = (await sb.auth.getSession()).data.session; } catch {}
+  if (ses) { await carregarPerfil(ses.user); return; }
+  if (PERFIL && !navigator.onLine) { mostrarMenu(); return; }
+  mostrarLogin("");
+}
+function mostrarLogin(msg){
+  $("#login").hidden = false; $("#app").hidden = true; $("#lMsg").textContent = msg || "";
+  if (PERFIL?.email && !$("#lEmail").value) $("#lEmail").value = PERFIL.email;
+}
+async function carregarPerfil(user){
+  let p = null;
+  try { p = (await sb.from("perfis").select("nome,papel,ativo").eq("id", user.id).maybeSingle()).data; } catch {}
+  if (p && p.ativo === false) { await sb.auth.signOut(); ls.del("lvsst_perfil"); PERFIL = null; mostrarLogin("Este usuário está desativado."); return; }
+  const mesmo = PERFIL?.id === user.id;
+  PERFIL = { id: user.id, email: user.email, nome: p?.nome || (mesmo && PERFIL.nome) || user.email, papel: p?.papel || (mesmo && PERFIL.papel) || "inspetor" };
+  ls.set("lvsst_perfil", PERFIL);
+  mostrarMenu();
+}
+function mostrarMenu(){
+  $("#login").hidden = true; $("#app").hidden = false;
+  const b = $("#btnUser"); b.hidden = false; b.textContent = (PERFIL.nome || PERFIL.email).split(" ")[0] + " ▾";
+  $("#ola").textContent = `Olá, ${(PERFIL.nome || PERFIL.email).split(" ")[0]}`;
+  const soConsulta = PERFIL.papel === "consulta";
+  document.querySelectorAll("[data-envia]").forEach((a) => a.hidden = soConsulta);
+  $("#sub").textContent = soConsulta ? "Seu acesso é de consulta." : "O que você vai registrar?";
+  // avisa se há registro concluído neste aparelho que ainda não foi ao banco
+  const av = [];
+  const lv = ls.get("lvsst_estado_v1" + SUF), ia = ls.get("lvaberta_estado_v1" + SUF);
+  if (lv?.final && !lv.final.sync?.ok) av.push(`A LV <b>${esc(lv.final.codigo)}</b> foi concluída mas ainda não foi enviada ao banco. <a href="lv.html">Abrir</a>`);
+  if (ia?.final && !ia.final.sync?.ok) av.push(`A inspeção avulsa <b>${esc(ia.final.codigo)}</b> tem dados ainda não enviados ao banco. <a href="avulso.html">Abrir</a>`);
+  $("#avisos").innerHTML = soConsulta ? "" : av.map((t) => `<div class="aviso">⚠ ${t}</div>`).join("");
+  $("#boxTeste").hidden = soConsulta;
+  $("#swTeste").checked = MODO_TESTE; $("#faixaTeste").hidden = !MODO_TESTE;
+}
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!sb) { mostrarLogin(SUPABASE_URL.startsWith("COLE") ? "Banco de dados ainda não configurado." : "Sem conexão com o banco. Verifique a internet e recarregue a página."); return; }
+  $("#lBtn").disabled = true; $("#lMsg").textContent = "Entrando…";
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lSenha").value });
+  $("#lBtn").disabled = false;
+  if (error) { $("#lMsg").textContent = /invalid login/i.test(error.message) ? "E-mail ou senha incorretos." : "Não foi possível entrar: " + error.message; return; }
+  $("#lSenha").value = ""; await carregarPerfil(data.user);
+});
+$("#btnUser").addEventListener("click", async () => {
+  if (!confirm(`Conectado como ${PERFIL.nome} (${PERFIL.email}) · perfil ${PERFIL.papel}.\n\nSair?`)) return;
+  try { await sb?.auth.signOut(); } catch {}
+  ls.del("lvsst_perfil"); PERFIL = null; location.reload();
+});
+$("#swTeste").addEventListener("change", async (e) => {
+  if (e.target.checked) {
+    if (!confirm("Ligar o modo teste?\n\nEnquanto estiver ligado, LVs e desvios avulsos ficam marcados como TESTE (código #T001…), não contam na numeração real e aparecem só no Painel de teste. Seus rascunhos reais ficam guardados à parte.")) { e.target.checked = false; return; }
+    ls.set("lvsst_modo_teste", "1");
+  } else {
+    const apagar = confirm("Desligar o modo teste.\n\nApagar também os dados de teste guardados NESTE aparelho (rascunhos e fotos de teste)?\n\nOK = apagar · Cancelar = manter");
+    if (apagar) await limparTestesDoAparelho();
+    ls.del("lvsst_modo_teste");
+  }
+  location.reload();
+});
+iniciar();
+</script>
+</body>
+</html>
