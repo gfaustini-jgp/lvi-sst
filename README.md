@@ -111,6 +111,30 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
 - **Desvio avulso depois de finalizado**: continua editável no aparelho. Qualquer alteração fica marcada como **"⚠ Alterações ainda não enviadas"** até você tocar em *Finalizar* de novo (gera o PDF e envia) ou em *Enviar ao banco*. Pode ser finalizado sem apontamentos, e aí o PDF registra que nenhum desvio foi identificado.
 - **Tela de início**: avisa se há LV ou inspeção avulsa concluída neste aparelho que ainda não foi enviada ao banco.
 
+## Análises do Painel
+
+- **Desvios por tema, por local e por frente/atividade:** contam todos os desvios do período, inclusive os da versão antiga, que continuam com a situação “Versão antiga”. No gráfico por tema, a cor separa os desvios em aberto dos encerrados/antigos.
+- **Mapa de calor das últimas 2 semanas:** horizonte fixo (hoje e os 13 dias anteriores), por tema e por dia, independente do filtro de datas.
+- **Mapa de calor de todo o histórico:** por tema e por semana, desde a primeira inspeção.
+- **Análise de recorrência:** em todo o histórico, a mesma pergunta da LV com desvio em mais de uma inspeção. Mostra:
+  - o percentual de desvios que repetem uma pergunta já apontada antes (em qualquer local e no mesmo local);
+  - as perguntas recorrentes que voltaram nas últimas 2 semanas;
+  - os desvios em que o inspetor escreveu que eram reincidentes;
+  - a lista das 15 perguntas mais recorrentes, com uma faixa de semanas.
+
+Os filtros de projeto, executora, local, inspetor e origem valem para todas as análises.
+
+## Menu Administração (só administradores)
+
+No topo da tela inicial, o botão **⚙ Admin** abre:
+- **Simular a visão de outro perfil** (Inspetor, Consulta ou Executora de uma empresa): a tela passa a mostrar o que aquele perfil vê, com uma faixa roxa no topo. É só visual: as ações de gravar ficam desativadas. “Sair da simulação” volta à visão normal.
+- **Modo teste** e **Apagar todos os testes** (o modo teste agora é só do administrador).
+- **Listas do formulário**: inclua, desative ou apague opções de Frente/Atividade, Ponto de controle/Local (com lote e coordenada) e Encarregado/Responsável. O celular do inspetor recebe a lista nova quando abre a LV com internet e guarda uma cópia para usar sem sinal.
+- **Usuários**: abre o cadastro.
+- **Sugestões de alteração**: anote o que quer mudar (também pela faixa da simulação, em “Anotar sugestão”). “Copiar as pendentes” copia a lista para colar na conversa com o Claude.
+
+“Trocar minha senha” e “Sair” ficam no botão com o seu nome, no canto superior direito, para todos os perfis.
+
 ## Perfil Executora e encerramento das observações
 
 - **Cadastro:** em Usuários, papel **Executora** + nome da empresa, igual ao campo “Executora” das inspeções (ex.: Compec Galasso).

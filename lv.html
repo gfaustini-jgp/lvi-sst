@@ -633,7 +633,7 @@ function novoEstado(){
   const prev = ls.get(STORE_KEY);
   return {
     id: "lv-" + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-    h: { projeto: prev?.h?.projeto || MODEL.projetos[0].id, executora: MODEL.executoras[0], atividade: "", atividade_outra: "", ponto: "", ponto_outro: "", km: "", resp: "", data: hojeISO(), hora: agoraHM(), inspetor: ls.get("lvsst_inspetor") || "", lat: null, lon: null, obs: "" },
+    h: { projeto: "", executora: "", atividade: "", atividade_outra: "", ponto: "", ponto_outro: "", km: "", resp: "", data: hojeISO(), hora: agoraHM(), inspetor: ls.get("lvsst_inspetor") || "", lat: null, lon: null, obs: "" },
     r: {}
   };
 }
@@ -684,11 +684,9 @@ function faltando(k){
 function opt(sel, items, val){ sel.innerHTML = items.map(([v,l]) => `<option value="${esc(v)}"${v===val?" selected":""}>${esc(l)}</option>`).join(""); }
 function montarCabecalho(){
   $("#hdrModelo").textContent = MODEL.modelo;
-  opt($("#h_projeto"), MODEL.projetos.map((p) => [p.id, p.nome]), S.h.projeto);
-  opt($("#h_executora"), MODEL.executoras.map((e) => [e, e]), S.h.executora);
-  opt($("#h_atividade"), [["","Selecione"], ...MODEL.atividades.map((a) => [a,a]), ["__outra","Outra"]], S.h.atividade);
-  montarPontos();
-  $("#dl_resp").innerHTML = MODEL.responsaveis.map((r) => `<option value="${esc(r)}">`).join("");
+  opt($("#h_projeto"), [["","Selecione"], ...MODEL.projetos.map((p) => [p.id, p.nome])], S.h.projeto);
+  opt($("#h_executora"), [["","Selecione"], ...MODEL.executoras.map((e) => [e, e])], S.h.executora);
+  montarListas();
   for (const k of ["km","resp","data","hora","inspetor","obs","atividade_outra","ponto_outro"]) {
     const el = $("#h_" + k); el.value = S.h[k] || "";
     el.addEventListener("input", () => { S.h[k] = el.value; if (k === "inspetor") ls.set("lvsst_inspetor", el.value); salvar(); });
@@ -706,8 +704,34 @@ function montarCabecalho(){
   toggleOutros(); mostrarGps();
 }
 function montarPontos(){
-  const pts = MODEL.pontos.filter((p) => p.lote === S.h.projeto);
-  opt($("#h_ponto"), [["","Selecione"], ...pts.map((p) => [p.nome, p.nome]), ["__outro","Outro local"]], S.h.ponto);
+  const pts = MODEL.pontos.filter((p) => !p.lote || p.lote === S.h.projeto);
+  const extra = S.h.ponto && S.h.ponto !== "__outro" && !pts.some((p) => p.nome === S.h.ponto) ? [[S.h.ponto, S.h.ponto]] : [];
+  opt($("#h_ponto"), [["","Selecione"], ...pts.map((p) => [p.nome, p.nome]), ...extra, ["__outro","Outro local"]], S.h.ponto);
+}
+/* ---------- listas do formulário (cadastradas pelo administrador no menu Admin) ---------- */
+function aplicarListas(rows){
+  if (!Array.isArray(rows) || !rows.length) return false;
+  const at = rows.filter((r) => r.ativo && r.tipo === "atividade").map((r) => r.nome);
+  const pt = rows.filter((r) => r.ativo && r.tipo === "ponto").map((r) => ({ nome: r.nome, lote: r.projeto || "", lat: r.lat, lon: r.lon }));
+  const rp = rows.filter((r) => r.ativo && r.tipo === "responsavel").map((r) => r.nome);
+  MODEL.atividades = at; MODEL.pontos = pt; MODEL.responsaveis = rp;
+  return true;
+}
+aplicarListas(ls.get("lvsst_listas"));   // cópia guardada no aparelho (funciona sem internet)
+function montarListas(){
+  const a = S.h.atividade, extra = a && a !== "__outra" && !MODEL.atividades.includes(a) ? [[a, a]] : [];
+  opt($("#h_atividade"), [["","Selecione"], ...MODEL.atividades.map((x) => [x, x]), ...extra, ["__outra","Outra"]], a);
+  montarPontos();
+  $("#dl_resp").innerHTML = MODEL.responsaveis.map((r) => `<option value="${esc(r)}">`).join("");
+}
+async function carregarListas(){
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.from("listas_formulario").select("tipo,nome,projeto,lat,lon,ativo").order("nome");
+    if (error || !data?.length) return;
+    ls.set("lvsst_listas", data);
+    if (aplicarListas(data)) montarListas();
+  } catch {}
 }
 function toggleOutros(){
   $("#w_atividade_outra").hidden = S.h.atividade !== "__outra";
@@ -1174,6 +1198,7 @@ function aplicarPerfil(){
   // o inspetor da LV é sempre o usuário que entrou
   const el = $("#h_inspetor"); el.readOnly = true;
   if (!S.final && PERFIL.nome && S.h.inspetor !== PERFIL.nome) { S.h.inspetor = PERFIL.nome; el.value = PERFIL.nome; salvar(); }
+  carregarListas();
   aplicarTrava();
   if (new URLSearchParams(location.search).get("editar")) abrirParaEdicao(new URLSearchParams(location.search).get("editar"));
   else sincronizarPendente();

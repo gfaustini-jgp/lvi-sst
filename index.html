@@ -38,6 +38,31 @@ input,select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:
 .barra .v{height:12px;border-radius:0 4px 4px 0;background:var(--bar)}
 .barra .n{font-variant-numeric:tabular-nums;color:var(--ink);min-width:2ch;text-align:right}
 .semdados{font-size:13px;color:var(--mut);padding:6px 0}
+.gsub{font-size:12px;color:var(--mut);margin:-4px 0 8px}
+.barra .v2{display:flex;height:12px}.barra .v2 i{display:block;height:12px}.barra .v2 i+i{margin-left:2px}
+.barra .v2 i:last-child{border-radius:0 4px 4px 0}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin:-2px 0 8px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.mapas{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px}.mapas .card{margin:0;min-width:0}
+.hm{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hm table{border-collapse:separate;border-spacing:2px;font-size:11px}
+.hm th{font-weight:400;color:var(--mut);white-space:nowrap;padding:0 2px}
+.hm th.r{position:sticky;left:0;background:var(--card);text-align:left;max-width:132px;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-size:12px;padding-right:6px;z-index:1}
+.hm thead th{font-size:10px;line-height:1.1;text-align:center}
+.hm td{width:22px;min-width:22px;height:22px;text-align:center;border-radius:3px;background:#f3f4f6;font-variant-numeric:tabular-nums;font-size:11px;color:#1d1d1f}
+.hm td.t{background:none;font-weight:700;color:var(--ink);width:auto;padding-left:4px}
+.hm tr.tot th,.hm tr.tot td{font-weight:700}
+.hm td.fds{background:#eceef1}
+.escala{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--mut);margin-top:6px}.escala i{display:inline-block;width:16px;height:10px;border-radius:2px}
+.rec .kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.rec .kp div{background:#f6f7f9;border-radius:8px;padding:8px 10px}.rec .kp b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.rec .kp span{font-size:12px;color:var(--mut)}
+.rec table{width:100%;border-collapse:collapse;font-size:12px}
+.rec th{text-align:left;font-weight:600;color:var(--mut);border-bottom:1px solid var(--line);padding:6px 4px;white-space:nowrap}
+.rec td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.rec td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec .tema{color:var(--mut);font-size:11px}
+.fita{display:flex;gap:2px;margin-top:3px}.fita i{display:block;width:9px;height:9px;border-radius:2px;background:#eceef1}
+.rec .tbl{overflow-x:auto}
+.selo{font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;background:#fde2e1;color:#a11;white-space:nowrap}
 /* caixas */
 .caixa{background:var(--card);border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.06);margin-bottom:12px;overflow:hidden}
 .caixa .cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -106,11 +131,30 @@ textarea{width:100%;font:inherit;font-size:15px;border:1px solid #cfcfd4;border-
 .mform{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
 .mform .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btn.ok{background:var(--c)}.btn.no{background:var(--nc)}
+.hbtn{font:inherit;font-size:12px;background:#fff;color:var(--ink);border:0;border-radius:14px;padding:4px 10px;cursor:pointer;white-space:nowrap;font-weight:600}
+.menuusr{position:fixed;top:46px;right:12px;z-index:30;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:6px;min-width:220px}
+.menuusr .who{font-size:12px;color:var(--mut);padding:8px 10px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.menuusr button,.menuusr a{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;font-size:14px;padding:9px 10px;border-radius:6px;cursor:pointer;color:var(--ink);text-decoration:none}
+.menuusr button:hover,.menuusr a:hover{background:#f2f2f4}
+.adm .sec{border-top:1px solid var(--line);padding:14px 0 4px}.adm .sec:first-of-type{border-top:0}
+.adm h4{font-size:14px;margin:0 0 4px}.adm .row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}.adm .row label.f{flex:1 1 150px}
+.simfaixa{background:#5b21b6;color:#fff;font-size:13px;padding:7px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.simfaixa b{font-weight:700}.simfaixa button{font:inherit;font-size:12px;border:1px solid #fff;background:transparent;color:#fff;border-radius:12px;padding:3px 10px;cursor:pointer}
+.sug{background:#f6f7f9;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}.sug.ok{opacity:.55}
+.sug .q{font-size:11px;color:var(--mut)}.sug .t{white-space:pre-wrap;margin:2px 0 4px}
+.lsi{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lsi span{flex:1;min-width:0}.lsi small{color:var(--mut);font-size:12px}.lsi.off span{color:var(--mut);text-decoration:line-through}
 .faixateste{background:#ffd60a;color:#1d1d1f;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
 </style>
 </head>
 <body>
-<header class="top"><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><button class="hbtn" id="btnAdm" type="button" title="Administração" hidden>⚙ Admin</button><button class="usr" id="btnUser" type="button" hidden></button></header>
+<div class="simfaixa" id="simFaixa" hidden></div>
+<div class="menuusr" id="menuUsr" hidden>
+  <div class="who" id="muWho"></div>
+  <button type="button" id="btnTrocar">🔑 Trocar minha senha</button>
+  <button type="button" id="btnSair">↩ Sair</button>
+</div>
 <div class="faixateste" id="faixaTeste" hidden>MODO TESTE · registros de teste, fora da numeração real · o Painel mostra só os testes</div>
 
 <main id="app" hidden>
@@ -127,7 +171,7 @@ textarea{width:100%;font:inherit;font-size:15px;border:1px solid #cfcfd4;border-
   <p class="titpainel">Painel</p>
   <!-- filtros: aplicam sozinhos -->
   <section class="card">
-    <div class="ftop"><b>Filtros</b><span class="st" id="status"></span><button class="btn sm" type="button" id="btnApagarTestes" style="background:var(--nc)" hidden>Apagar todos os testes</button><button class="btn sec sm" type="button" id="btnLimpar">Limpar</button></div>
+    <div class="ftop"><b>Filtros</b><span class="st" id="status"></span><button class="btn sec sm" type="button" id="btnLimpar">Limpar</button></div>
     <div class="filtros">
       <label class="f">De<input type="date" id="fDe"></label>
       <label class="f">Até<input type="date" id="fAte"></label>
@@ -144,7 +188,20 @@ textarea{width:100%;font:inherit;font-size:15px;border:1px solid #cfcfd4;border-
   <section class="kpis" id="kpis"></section>
   <section class="graficos">
     <div class="card"><p class="gt">Desvios em aberto por criticidade</p><div id="gCrit"></div></div>
-    <div class="card"><p class="gt">Desvios em aberto por grupo / tema</p><div id="gGrupo"></div></div>
+    <div class="card"><p class="gt">Desvios por tema</p><p class="gsub">Todos os registrados no período, inclusive os da versão antiga</p><div class="leg"><span><i style="background:var(--bar)"></i>Em aberto</span><span><i style="background:#b9bcc4"></i>Encerrados / versão antiga</span></div><div id="gGrupo"></div></div>
+    <div class="card"><p class="gt">Desvios por local</p><p class="gsub">Todos os registrados no período · 10 locais com mais desvios</p><div id="gLocal"></div></div>
+    <div class="card"><p class="gt">Desvios por frente / atividade</p><p class="gsub">Todos os registrados no período · 8 com mais desvios</p><div id="gAtiv"></div></div>
+  </section>
+  <section class="mapas">
+    <div class="card"><p class="gt">Mapa de calor · últimas 2 semanas</p><p class="gsub" id="hm14sub"></p><div class="hm" id="hm14"></div><div class="escala">menos <i style="background:#cce3fd"></i><i style="background:#9dc8f7"></i><i style="background:#6aabf1"></i><i style="background:#338ced"></i><i style="background:#2370cd"></i><i style="background:#1757ac"></i><i style="background:#0e3d7e"></i> mais</div></div>
+    <div class="card"><p class="gt">Mapa de calor · todo o histórico, por semana</p><p class="gsub">Todas as observações desde a primeira inspeção · só as semanas com inspeção (semana começando na segunda-feira)</p><div class="hm" id="hmTudo"></div><div class="escala">menos <i style="background:#cce3fd"></i><i style="background:#9dc8f7"></i><i style="background:#6aabf1"></i><i style="background:#338ced"></i><i style="background:#2370cd"></i><i style="background:#1757ac"></i><i style="background:#0e3d7e"></i> mais · role para o lado para ver as semanas anteriores</div></div>
+  </section>
+  <section class="card rec" id="secRec">
+    <p class="gt">Análise de recorrência</p>
+    <p class="gsub">Todo o histórico, respeitando os filtros de projeto, executora, local, inspetor e origem. Recorrente = a mesma pergunta da LV com desvio em mais de uma inspeção.</p>
+    <div class="kp" id="recKp"></div>
+    <div class="tbl" id="recTab"></div>
+    <p class="gsub" style="margin-top:8px">As perguntas da versão antiga e da atual são diferentes, então a recorrência é contada dentro de cada versão. Nos desvios avulsos, conta o tema.</p>
   </section>
 
   <!-- caixa 1: inspeções -->
@@ -165,10 +222,59 @@ textarea{width:100%;font:inherit;font-size:15px;border:1px solid #cfcfd4;border-
   </section>
   </div>
 
-  <label class="teste" id="boxTeste"><div><b>Modo teste</b><span>Para treinar e testar: código #T001…, PDF com marca “TESTE”, fora da numeração real. Apague tudo depois em “Apagar todos os testes”.</span></div><span class="sw"><input type="checkbox" id="swTeste"><i></i></span></label>
-  <div class="links"><button class="lnk" type="button" id="btnTrocar">Trocar minha senha</button><a class="lnk" id="lnkUsuarios" href="usuarios.html" hidden>Usuários (cadastro e senhas)</a></div>
   <p class="hint" style="margin-top:12px">Dica: no celular, use “Adicionar à tela de início” para abrir como aplicativo.</p>
 </main>
+
+<div class="modal" id="admPainel" hidden>
+  <div class="mbox adm" role="dialog" aria-modal="true">
+    <button class="fechar" type="button" id="admFechar" aria-label="Fechar">×</button>
+    <h3>⚙ Administração</h3>
+    <div class="sec">
+      <h4>Simular a visão de outro perfil</h4>
+      <span class="hint">Mostra o site como ele aparece para cada perfil, para você conferir e anotar sugestões. É só visual: os dados não mudam e as ações de gravar ficam desativadas.</span>
+      <div class="row">
+        <label class="f">Ver como<select id="simPapel"><option value="">Administrador (sua visão)</option><option value="inspetor">Inspetor</option><option value="consulta">Consulta</option><option value="executora">Executora</option></select></label>
+        <label class="f" id="simEmpBox" hidden>Empresa<select id="simEmpresa"></select></label>
+        <button class="btn" type="button" id="simAplicar">Ver</button>
+      </div>
+    </div>
+    <div class="sec">
+      <label class="teste" id="boxTeste" style="margin:0;box-shadow:none;padding:0"><div><b>Modo teste</b><span>Para treinar e testar: código #T001…, PDF com marca “TESTE”, fora da numeração real.</span></div><span class="sw"><input type="checkbox" id="swTeste"><i></i></span></label>
+      <div class="row"><button class="btn sm" type="button" id="btnApagarTestes" style="background:var(--nc)" hidden>Apagar todos os testes</button></div>
+    </div>
+    <div class="sec" id="secListas">
+      <h4>Listas do formulário</h4>
+      <span class="hint">Opções que o inspetor escolhe no cabeçalho da LV e do desvio avulso. As novas aparecem no celular do inspetor na próxima vez que ele abrir a LV com internet. Desativar tira a opção da lista sem mexer nas inspeções já feitas.</span>
+      <div class="row"><label class="f">Lista<select id="lsTipo"><option value="atividade">Frente / Atividade</option><option value="ponto">Ponto de controle / Local</option><option value="responsavel">Encarregado / Responsável</option></select></label></div>
+      <div id="lsItens" style="margin-top:8px"></div>
+      <div class="row">
+        <label class="f">Novo item<input id="lsNome" placeholder="nome"></label>
+        <label class="f lsPonto" hidden>Lote<select id="lsProjeto"><option value="">Todos os lotes</option><option value="L1">SP-123 · Lote 1</option><option value="L2">SP-123 · Lote 2</option></select></label>
+      </div>
+      <div class="row lsPonto" hidden>
+        <label class="f">Latitude<input id="lsLat" inputmode="decimal" placeholder="-22.966"></label>
+        <label class="f">Longitude<input id="lsLon" inputmode="decimal" placeholder="-45.642"></label>
+        <button class="btn sec sm" type="button" id="lsGps">📍 Usar minha localização</button>
+      </div>
+      <div class="row"><button class="btn sm" type="button" id="lsAdd">Incluir</button></div>
+      <p class="hint" id="lsMsg"></p>
+    </div>
+    <div class="sec">
+      <h4>Usuários</h4>
+      <span class="hint">Cadastrar, mudar perfil, desativar e definir senhas.</span>
+      <div class="row"><a class="btn sec sm" href="usuarios.html">Abrir cadastro de usuários</a></div>
+    </div>
+    <div class="sec" id="secSug">
+      <h4>Sugestões de alteração</h4>
+      <span class="hint">Anote o que quer mudar no site. Fica guardado no banco, só para administradores.</span>
+      <label class="f" style="margin-top:8px">Tela / perfil<input id="sugTela" placeholder="ex.: Painel visto pela executora"></label>
+      <label class="f" style="margin-top:8px">Sugestão<textarea id="sugTexto" placeholder="Descreva a alteração"></textarea></label>
+      <div class="row"><button class="btn sm" type="button" id="sugSalvar">Salvar sugestão</button><button class="btn sec sm" type="button" id="sugCopiar">Copiar as pendentes</button><label class="chk hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="sugVerTodas" style="width:auto;margin:0"> mostrar resolvidas</label></div>
+      <p class="hint" id="sugMsg"></p>
+      <div id="sugLista"></div>
+    </div>
+  </div>
+</div>
 
 <div class="modal" id="modal" hidden>
   <div class="mbox" role="dialog" aria-modal="true">
@@ -228,7 +334,13 @@ const MODO_TESTE = (() => { try { return localStorage.getItem("lvsst_modo_teste"
 const SUF = MODO_TESTE ? "_teste" : "";
 const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
 let PERFIL_CACHE = ls.get("lvsst_perfil");
-let PERFIL = null, TRAT = new Map(), DADOS = { nc: [], lv: [] }, VIS = { lv: [], nc: [] }, INSP_SEL = null, carregadoEm = null;
+// simulação (só admin): muda o que a tela mostra, nunca o que o banco permite
+let SIM = (() => { try { return JSON.parse(sessionStorage.getItem("lvsst_sim")); } catch { return null; } })();
+const papel = () => (PERFIL?.papel === "admin" && SIM?.papel) || PERFIL?.papel;
+const empresa = () => (PERFIL?.papel === "admin" && SIM?.papel === "executora") ? SIM.empresa : PERFIL?.empresa;
+const simulando = () => !!(PERFIL?.papel === "admin" && SIM?.papel);
+function bloqueioSim(){ if (!simulando()) return false; alert("Simulação de perfil: as ações de gravar ficam desativadas. Saia da simulação para fazer de verdade."); return true; }
+let PERFIL = null, TRAT = new Map(), DADOS = { nc: [], lv: [], hist: [], lvAll: [] }, VIS = { lv: [], nc: [] }, INSP_SEL = null, carregadoEm = null;
 const GRAVS = ["Crítica","Alta","Média","Baixa"];
 
 /* ---------- login ---------- */
@@ -244,13 +356,17 @@ async function iniciar(){
 function cabecalhoPerfil(){
   const nome = (PERFIL.nome || PERFIL.email || "").split(" ")[0];
   const b = $("#btnUser"); b.hidden = false; b.textContent = nome + " ▾";
-  const exec = PERFIL.papel === "executora";
-  const soConsulta = PERFIL.papel === "consulta" || exec;   // nenhum dos dois aplica LV
+  const exec = papel() === "executora";
+  const soConsulta = papel() === "consulta" || exec;   // nenhum dos dois aplica LV
   $("#ola").textContent = "Olá, " + nome;
-  $("#sub").textContent = exec ? `Executora${PERFIL.empresa ? " · " + PERFIL.empresa : ""}: responda às observações em aberto e solicite o encerramento.`
-    : PERFIL.papel === "consulta" ? "Seu acesso é de consulta." : "";
-  $("#acoes").hidden = soConsulta; $("#boxTeste").hidden = soConsulta;
-  $("#lnkUsuarios").hidden = PERFIL.papel !== "admin";
+  $("#sub").textContent = exec ? `Executora${empresa() ? " · " + empresa() : ""}: responda às observações em aberto e solicite o encerramento.`
+    : papel() === "consulta" ? "Seu acesso é de consulta." : "";
+  $("#acoes").hidden = soConsulta;
+  $("#btnAdm").hidden = PERFIL.papel !== "admin";
+  $("#muWho").innerHTML = `${esc(PERFIL.nome)}<br>${esc(PERFIL.email)} · perfil ${esc(PERFIL.papel)}${PERFIL.empresa ? " · " + esc(PERFIL.empresa) : ""}`;
+  const rot = { inspetor: "Inspetor", consulta: "Consulta", executora: "Executora" };
+  $("#simFaixa").hidden = !simulando();
+  if (simulando()) $("#simFaixa").innerHTML = `👁 Simulando a visão de <b>${rot[SIM.papel]}${SIM.papel === "executora" ? " · " + esc(SIM.empresa) : ""}</b> · ações de gravar desativadas<button type="button" id="simSug">💬 Anotar sugestão</button><button type="button" id="simSair">Sair da simulação</button>`;
   $("#swTeste").checked = MODO_TESTE; $("#faixaTeste").hidden = !MODO_TESTE;
   // avisos de registros concluídos neste aparelho e ainda não enviados
   const av = [], lv = ls.get("lvsst_estado_v1" + SUF), ia = ls.get("lvaberta_estado_v1" + SUF);
@@ -275,6 +391,7 @@ async function entrar(user){
   cabecalhoPerfil();
   $("#fDe").value = diasAtras(90); $("#fAte").value = hojeISO();
   $("#faixaTeste").hidden = !MODO_TESTE; $("#btnApagarTestes").hidden = !(MODO_TESTE && PERFIL.papel === "admin");
+  if (PERFIL.papel !== "admin" && SIM) { SIM = null; try { sessionStorage.removeItem("lvsst_sim"); } catch {} }
   await carregar();
 }
 $("#loginForm").addEventListener("submit", async (e) => {
@@ -285,9 +402,12 @@ $("#loginForm").addEventListener("submit", async (e) => {
   if (error) { $("#lMsg").textContent = /invalid login/i.test(error.message) ? "E-mail ou senha incorretos." : "Não foi possível entrar: " + error.message; return; }
   $("#lSenha").value = ""; await entrar(data.user);
 });
-$("#btnUser").addEventListener("click", async () => {
-  if (!confirm(`Conectado como ${PERFIL.nome} (${PERFIL.email}) · perfil ${PERFIL.papel}.\n\nSair?`)) return;
+$("#btnUser").addEventListener("click", (e) => { e.stopPropagation(); $("#menuUsr").hidden = !$("#menuUsr").hidden; });
+document.addEventListener("click", (e) => { if (!$("#menuUsr").hidden && !e.target.closest("#menuUsr")) $("#menuUsr").hidden = true; });
+$("#btnSair").addEventListener("click", async () => {
+  if (!confirm(`Sair do usuário ${PERFIL.nome}?`)) return;
   try { await sb?.auth.signOut(); } catch {}
+  try { sessionStorage.removeItem("lvsst_sim"); } catch {}
   ls.del("lvsst_perfil"); location.reload();
 });
 
@@ -307,7 +427,7 @@ $("#lEsqueci").addEventListener("click", async () => {
     ? "Não foi possível enviar: " + error.message
     : "Se o e-mail estiver cadastrado, chegará uma mensagem com um link para criar a nova senha (veja também o spam). Se não chegar em alguns minutos, peça ao administrador uma senha provisória.";
 });
-$("#btnTrocar").addEventListener("click", () => { if (!sb || !navigator.onLine) { alert("Para trocar a senha é preciso estar conectado à internet."); return; } mostrarSenha("troca"); });
+$("#btnTrocar").addEventListener("click", () => { $("#menuUsr").hidden = true; if (!sb || !navigator.onLine) { alert("Para trocar a senha é preciso estar conectado à internet."); return; } mostrarSenha("troca"); });
 $("#sCancelar").addEventListener("click", () => { $("#boxSenha").hidden = true; });
 $("#fSenha").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -362,15 +482,19 @@ async function carregar(){
   const meu = ++pedido;
   $("#status").textContent = "atualizando…";
   const de = $("#fDe").value || "2000-01-01", ate = $("#fAte").value || "2100-12-31";
-  const [nc, lv] = await Promise.all([
+  const [nc, lv, hist, lvAll] = await Promise.all([
     sb.from("vw_nao_conformidades").select("*").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo").limit(10000),
-    sb.from("lvs").select("id,tipo,importada,codigo,data,hora,projeto,executora,atividade,local,km,encarregado,inspetor,lat,lon,obs,qtd_c,qtd_ci,qtd_nc,qtd_na,conformidade,pdf_path,usuario_id,usuario_email,enviada_em").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo", { ascending: false }).limit(10000)
+    sb.from("lvs").select("id,tipo,importada,codigo,data,hora,projeto,executora,atividade,local,km,encarregado,inspetor,lat,lon,obs,qtd_c,qtd_ci,qtd_nc,qtd_na,conformidade,pdf_path,usuario_id,usuario_email,enviada_em").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo", { ascending: false }).limit(10000),
+    // histórico completo (sem o filtro de datas) para os mapas de calor e a recorrência
+    sb.from("vw_nao_conformidades").select("id,lv_id,data,tipo,status,grupo,item,pergunta,descricao,local,atividade,projeto,executora,inspetor,tipo_inspecao,importada,teste").eq("teste", MODO_TESTE).order("data").limit(20000),
+    // datas de todas as inspeções (para os mapas mostrarem só dias/semanas com inspeção)
+    sb.from("lvs").select("id,data,tipo,projeto,executora,local,inspetor,atividade,teste").eq("teste", MODO_TESTE).limit(20000)
   ]);
   if (meu !== pedido) return; // chegou resposta de um filtro mais novo
   if (nc.error || lv.error) { $("#status").textContent = "erro: " + (nc.error || lv.error).message; return; }
   await carregarTratativas();
   if (meu !== pedido) return;
-  DADOS = { nc: nc.data, lv: lv.data }; carregadoEm = new Date();
+  DADOS = { nc: nc.data, lv: lv.data, hist: hist.error ? nc.data : hist.data, lvAll: lvAll.error ? lv.data : lvAll.data }; carregadoEm = new Date();
   if (INSP_SEL && !DADOS.lv.some((x) => x.id === INSP_SEL)) INSP_SEL = null;
   montarOpcoes(); render();
 }
@@ -390,8 +514,8 @@ function montarOpcoes(){
 }
 const aberto = (x) => x.status === "Aberta" || x.status === "Em atendimento" || x.status === "Encerramento solicitado";
 const PEDIDO = "Encerramento solicitado";
-const avaliador = () => PERFIL.papel === "inspetor" || PERFIL.papel === "admin";
-const podeSolicitar = (x) => (PERFIL.papel === "executora" || PERFIL.papel === "admin") && x.tipo === "NC" && (x.status === "Aberta" || x.status === "Em atendimento");
+const avaliador = () => papel() === "inspetor" || papel() === "admin";
+const podeSolicitar = (x) => (papel() === "executora" || papel() === "admin") && x.tipo === "NC" && (x.status === "Aberta" || x.status === "Em atendimento");
 const ROT_TRAT = { solicitacao: "Pedido de encerramento", aceite: "Encerramento aceito", rejeicao: "Pedido rejeitado" };
 const dataHoraBR = (iso) => { const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " " + d.toTimeString().slice(0, 5); };
 const vencida = (x) => x.tipo === "NC" && aberto(x) && x.prazo_limite && x.prazo_limite < hojeISO();
@@ -404,9 +528,10 @@ function filtroComum(x, origem){
   if (busca && !Object.values(x).some((v) => v != null && String(v).toLowerCase().includes(busca))) return false;
   return true;
 }
+const visivelSim = (x) => !(simulando() && SIM.papel === "executora") || (!x.teste && String(x.executora || "").trim().toLowerCase() === String(SIM.empresa || "").trim().toLowerCase());
 function filtrar(){
-  const lv = DADOS.lv.filter((x) => filtroComum(x, x.tipo));
-  const ncBase = DADOS.nc.filter((x) => filtroComum(x, x.tipo_inspecao));      // base dos indicadores
+  const lv = DADOS.lv.filter((x) => visivelSim(x) && filtroComum(x, x.tipo));
+  const ncBase = DADOS.nc.filter((x) => visivelSim(x) && filtroComum(x, x.tipo_inspecao));      // base dos indicadores
   const st = $("#fStatus").value, gv = $("#fGrav").value, tp = $("#fTipo").value;
   const nc = ncBase.filter((x) => {
     if (INSP_SEL && x.lv_id !== INSP_SEL) return false;
@@ -437,17 +562,18 @@ function render(){
   ];
   $("#kpis").innerHTML = k.map(([t, v, s, alerta]) => `<div class="kpi${alerta ? " alerta" : ""}"><b>${v}</b><span>${t}${s ? `<br>${s}` : ""}</span></div>`).join("");
   // pedidos de encerramento aguardando o inspetor / admin (todos os carregados, sem filtros)
-  const pend = DADOS.nc.filter((x) => x.status === PEDIDO).length;
+  const pend = DADOS.nc.filter((x) => x.status === PEDIDO && visivelSim(x)).length;
   $("#pedidos").hidden = !(avaliador() && pend);
   if (pend && avaliador()) $("#pedidos").innerHTML = `<b>📨 ${pend} pedido${pend === 1 ? "" : "s"} de encerramento aguardando avaliação</b><button class="btn sm" type="button" id="verPedidos">Ver pedidos</button>`;
   // gráficos (desvios em aberto, respeitando os filtros gerais)
   const contar = (lista, chave) => { const m = new Map(); lista.forEach((x) => { const c = chave(x) || "—"; m.set(c, (m.get(c) || 0) + 1); }); return m; };
   const porCrit = contar(abertos, (x) => x.gravidade);
   barras("#gCrit", GRAVS.map((g) => [g, porCrit.get(g) || 0]), "gravidade");
-  const porGrupo = [...contar(abertos, (x) => x.grupo)].sort((a, b) => b[1] - a[1]);
-  const top = porGrupo.slice(0, 6); const resto = porGrupo.slice(6).reduce((a, x) => a + x[1], 0);
-  if (resto) top.push(["Outros grupos", resto]);
-  barras("#gGrupo", top, null);
+  barrasTema(ncBase);
+  const topN = (m, n, outros) => { const l = [...m].sort((a, b) => b[1] - a[1]); const t = l.slice(0, n); const r = l.slice(n).reduce((a, x) => a + x[1], 0); if (r) t.push([outros, r]); return t; };
+  barras("#gLocal", topN(contar(ncBase, (x) => x.local), 10, "Outros locais"), null, "registrado");
+  barras("#gAtiv", topN(contar(ncBase, (x) => x.atividade), 8, "Outras frentes"), null, "registrado");
+  analises();
   // caixa de inspeções
   $("#totInsp").textContent = `(${fmt(lv.length)})`;
   $("#listaInsp").innerHTML = lv.length ? lv.map(cartaoInsp).join("") : `<div class="vazio">Nenhuma inspeção com estes filtros.</div>`;
@@ -461,20 +587,107 @@ function render(){
   $("#listaDesv").innerHTML = nc.length ? nc.map(cartaoNC).join("") : `<div class="vazio">${st === "__abertos" ? "Nenhum desvio em aberto com estes filtros. 👍" : "Nenhum desvio com estes filtros."}</div>`;
   $("#status").textContent = carregadoEm ? "atualizado às " + carregadoEm.toTimeString().slice(0, 5) : "";
 }
-function barras(alvo, dados, tagClasse){
+function barras(alvo, dados, tagClasse, rotulo = "em aberto"){
   const max = Math.max(1, ...dados.map((d) => d[1]));
   const tot = dados.reduce((a, d) => a + d[1], 0);
-  $(alvo).innerHTML = tot ? dados.map(([r, n]) => `<div class="barra" title="${esc(r)}: ${n} desvio${n === 1 ? "" : "s"} em aberto">
+  $(alvo).innerHTML = tot ? dados.map(([r, n]) => `<div class="barra" title="${esc(r)}: ${n} desvio${n === 1 ? "" : "s"} ${rotulo}${n === 1 ? "" : "s"}">
       <span class="rot">${tagClasse ? `<span class="tag ${esc(r)}">${esc(r)}</span>` : esc(r)}</span>
       <span class="trilho"><span class="v" style="display:block;width:${n ? Math.max(2, (n / max) * 100) : 0}%"></span></span>
       <span class="n">${n}</span></div>`).join("")
-    : `<div class="semdados">Nenhum desvio em aberto.</div>`;
+    : `<div class="semdados">${rotulo === "em aberto" ? "Nenhum desvio em aberto." : "Nenhum desvio no período."}</div>`;
+}
+/* ---------- análises: tema, mapas de calor e recorrência ---------- */
+const TEMA = (x) => x.grupo || "Sem tema";
+function barrasTema(lista){
+  const m = new Map();
+  for (const x of lista) { const t = TEMA(x), o = m.get(t) || [0, 0]; aberto(x) ? o[0]++ : o[1]++; m.set(t, o); }
+  const l = [...m].sort((a, b) => (b[1][0] + b[1][1]) - (a[1][0] + a[1][1]));
+  const max = Math.max(1, ...l.map(([, o]) => o[0] + o[1]));
+  $("#gGrupo").innerHTML = l.length ? l.map(([t, [a, f]]) => `<div class="barra" title="${esc(t)}: ${a + f} desvios (${a} em aberto, ${f} encerrados ou da versão antiga)">
+      <span class="rot">${esc(t)}</span>
+      <span class="trilho"><span class="v2" style="width:${Math.max(2, ((a + f) / max) * 100)}%">${a ? `<i style="flex:${a};background:var(--bar)"></i>` : ""}${f ? `<i style="flex:${f};background:#b9bcc4"></i>` : ""}</span></span>
+      <span class="n">${a + f}</span></div>`).join("") : `<div class="semdados">Nenhum desvio no período.</div>`;
+}
+const RAMPA = ["#cce3fd","#9dc8f7","#6aabf1","#338ced","#2370cd","#1757ac","#0e3d7e"];
+function corCalor(n, max){ if (!n) return ""; const i = max <= 1 ? 3 : Math.round(((n - 1) / (max - 1)) * (RAMPA.length - 1)); return `background:${RAMPA[i]};color:${i >= 3 ? "#fff" : "#1d1d1f"}`; }
+const addDias = (iso, d) => { const t = new Date(iso + "T12:00:00"); t.setDate(t.getDate() + d); return isoLocal(t); };
+const segunda = (iso) => { const t = new Date(iso + "T12:00:00"); const w = (t.getDay() + 6) % 7; t.setDate(t.getDate() - w); return isoLocal(t); };
+const ddmm = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+function mapaCalor(alvo, lista, colunas, chaveCol, rotCol, fds, nInsp){
+  if (!colunas.length) { $(alvo).innerHTML = `<div class="semdados">Nenhuma inspeção neste horizonte.</div>`; return; }
+  const temas = new Map();
+  for (const x of lista) { const k = chaveCol(x); if (!colunas.includes(k)) continue; const t = TEMA(x); if (!temas.has(t)) temas.set(t, new Map()); const m = temas.get(t); m.set(k, (m.get(k) || 0) + 1); }
+  if (!temas.size) { $(alvo).innerHTML = `<div class="semdados">Houve ${colunas.reduce((a, c) => a + (nInsp?.get(c) || 0), 0)} inspeção(ões) neste horizonte, sem desvios.</div>`; return; }
+  const linhas = [...temas].map(([t, m]) => [t, m, [...m.values()].reduce((a, v) => a + v, 0)]).sort((a, b) => b[2] - a[2]);
+  const max = Math.max(...linhas.flatMap(([, m]) => [...m.values()]));
+  const totCol = colunas.map((c) => linhas.reduce((a, [, m]) => a + (m.get(c) || 0), 0));
+  const cel = (n, tit, extra = "") => `<td class="${extra}" style="${corCalor(n, max)}" title="${esc(tit)}">${n || ""}</td>`;
+  $(alvo).innerHTML = `<table><thead><tr><th class="r"></th>${colunas.map((c) => `<th>${rotCol(c)}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+    ${linhas.map(([t, m, tot]) => `<tr><th class="r" title="${esc(t)}">${esc(t)}</th>${colunas.map((c) => cel(m.get(c) || 0, `${t} · ${rotCol(c).replace(/<[^>]+>/g, " ")}: ${m.get(c) || 0} desvio(s)`, fds && fds(c) && !(m.get(c)) ? "fds" : "")).join("")}<td class="t">${tot}</td></tr>`).join("")}
+    <tr class="tot"><th class="r">Total de desvios</th>${totCol.map((n) => `<td style="background:none">${n || "0"}</td>`).join("")}<td class="t">${totCol.reduce((a, b) => a + b, 0)}</td></tr>
+    ${nInsp ? `<tr><th class="r" style="color:var(--mut)">Inspeções</th>${colunas.map((c) => `<td style="background:none;color:var(--mut)">${nInsp.get(c) || 0}</td>`).join("")}<td class="t" style="color:var(--mut)">${colunas.reduce((a, c) => a + (nInsp.get(c) || 0), 0)}</td></tr>` : ""}
+    </tbody></table>`;
+}
+const chaveRec = (x) => x.pergunta ? (x.importada ? "A|" : "N|") + x.pergunta.trim().toLowerCase().replace(/\s+/g, " ") : "T|" + TEMA(x);
+const RE_REINC = /reincid|recorrent|inspe[cç](?:ão|ões|ao|oes) anterior|apontad[oa]s? (?:na|nas|em) (?:auditoria|inspe)|permanec\w* sem (?:altera|atend)/i;
+function analises(){
+  const hist = (DADOS.hist || []).filter((x) => visivelSim(x) && filtroComum(x, x.tipo_inspecao));
+  const insp = (DADOS.lvAll || []).filter((x) => x.data && visivelSim(x) && filtroComum(x, x.tipo));
+  const porDia = new Map(), porSem = new Map();
+  for (const x of insp) { porDia.set(x.data, (porDia.get(x.data) || 0) + 1); const w = segunda(x.data); porSem.set(w, (porSem.get(w) || 0) + 1); }
+  const hoje = hojeISO();
+  // mapa 1: 14 dias fixos até hoje
+  const dias = Array.from({ length: 14 }, (_, i) => addDias(hoje, i - 13)).filter((d) => porDia.has(d));   // só dias com inspeção
+  const SEM = ["D","S","T","Q","Q","S","S"];
+  mapaCalor("#hm14", hist, dias, (x) => x.data, (d) => `${SEM[new Date(d + "T12:00:00").getDay()]}<br>${d.slice(8, 10)}`, null, porDia);
+  $("#hm14sub").textContent = `Horizonte fixo: ${dataBR(addDias(hoje, -13))} a ${dataBR(hoje)}, independente do filtro de datas · só os dias com inspeção`;
+  // mapa 2: todas as semanas
+  const semanas = [...porSem.keys()].sort();   // só semanas com inspeção
+  mapaCalor("#hmTudo", hist, semanas, (x) => x.data && segunda(x.data), (w) => ddmm(w), null, porSem);
+  for (const id of ["#hm14", "#hmTudo"]) $(id).scrollLeft = $(id).scrollWidth;   // mostra primeiro o mais recente
+  recorrencia(hist, semanas);
+}
+function recorrencia(hist, semanas){
+  const ord = [...hist].filter((x) => x.data).sort((a, b) => a.data.localeCompare(b.data));
+  const grupos = new Map(); let reinc = 0, reincLocal = 0;
+  for (const x of ord) {
+    const k = chaveRec(x);
+    if (!grupos.has(k)) grupos.set(k, []);
+    const ant = grupos.get(k);
+    if (ant.some((a) => a.lv_id !== x.lv_id && a.data < x.data)) reinc++;
+    if (ant.some((a) => a.lv_id !== x.lv_id && a.data < x.data && (a.local || "").trim().toLowerCase() === (x.local || "").trim().toLowerCase())) reincLocal++;
+    ant.push(x);
+  }
+  const citadas = ord.filter((x) => RE_REINC.test(x.descricao || "")).length;
+  const itens = [...grupos].map(([k, l]) => {
+    const insp = new Set(l.map((x) => x.lv_id)), sem = new Map();
+    l.forEach((x) => { const w = segunda(x.data); sem.set(w, (sem.get(w) || 0) + 1); });
+    return { k, l, insp: insp.size, sem, locais: new Set(l.map((x) => (x.local || "").trim())).size, ab: l.filter(aberto).length,
+             prim: l[0].data, ult: l[l.length - 1].data, tema: TEMA(l[0]), txt: l[0].pergunta || ("Desvio avulso · " + TEMA(l[0])), antiga: !!l[0].importada };
+  }).filter((r) => r.insp >= 2).sort((a, b) => b.insp - a.insp || b.ult.localeCompare(a.ult));
+  const pct = (n) => ord.length ? Math.round((n / ord.length) * 100) + "%" : "—";
+  const recentes = itens.filter((r) => r.ult >= addDias(hojeISO(), -13)).length;
+  $("#recKp").innerHTML = [
+    [pct(reinc), `dos desvios repetem uma pergunta já apontada em inspeção anterior (${fmt(reinc)} de ${fmt(ord.length)})`],
+    [pct(reincLocal), `repetem a pergunta no mesmo local (${fmt(reincLocal)})`],
+    [fmt(itens.length), "perguntas recorrentes (desvio em 2 ou mais inspeções)"],
+    [fmt(recentes), "recorrentes que voltaram a aparecer nas últimas 2 semanas"],
+    [fmt(citadas), "desvios em que o inspetor escreveu que é reincidente ou que já tinha sido apontado"]
+  ].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("");
+  const maxSem = Math.max(1, ...itens.flatMap((r) => [...r.sem.values()]));
+  const fita = (r) => `<div class="fita" title="uma marca por semana com inspeção, de ${semanas.length ? ddmm(semanas[0]) : ""} até hoje">${semanas.map((w) => { const n = r.sem.get(w) || 0; return `<i style="${n ? `background:${RAMPA[Math.min(6, 2 + Math.round((n / maxSem) * 4))]}` : ""}" title="semana de ${ddmm(w)}: ${n}"></i>`; }).join("")}</div>`;
+  const top = itens.slice(0, 15);
+  $("#recTab").innerHTML = top.length ? `<table><thead><tr><th>Pergunta / tema</th><th class="n">Inspeções</th><th class="n">Última</th></tr></thead><tbody>
+    ${top.map((r) => `<tr><td>${esc(r.txt)} ${r.ult >= addDias(hojeISO(), -13) ? `<span class="selo">voltou nas últimas 2 semanas</span>` : ""}<div class="tema">${esc(r.tema)}${r.antiga ? " · versão antiga" : ""} · desde ${dataBR(r.prim)} · ${r.locais} ${r.locais === 1 ? "local" : "locais"}${r.ab ? ` · <b style="color:var(--nc)">${r.ab} em aberto</b>` : ""}</div>${fita(r)}</td>
+      <td class="n">${r.insp}</td><td class="n">${ddmm(r.ult)}</td></tr>`).join("")}
+    </tbody></table>${itens.length > 15 ? `<p class="gsub" style="margin-top:6px">Mostrando as 15 mais frequentes de ${itens.length}.</p>` : ""}`
+    : `<div class="semdados">Nenhuma pergunta com desvio em mais de uma inspeção.</div>`;
 }
 function cabecalho(x){
   return `${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0,5) : ""} · ${esc(x.projeto)} · ${esc(x.executora)} · ${esc(x.atividade)} · ${esc(x.local)}${x.km ? " · km " + esc(x.km) : ""} · Inspetor: ${esc(x.inspetor)}${x.encarregado ? " · Encarregado: " + esc(x.encarregado) : ""}`;
 }
 function cartaoInsp(x){
-  const admin = PERFIL.papel === "admin", meu = x.usuario_id === PERFIL.id;
+  const admin = papel() === "admin", meu = x.usuario_id === PERFIL.id && papel() === "inspetor";
   const desv = DADOS.nc.filter((n) => n.lv_id === x.id), ab = desv.filter(aberto).length;
   return `<div class="item lv${INSP_SEL === x.id ? " sel" : ""}">
     <div class="l1"><span class="cod">${esc(x.codigo)}</span>${x.tipo === "IA"
@@ -492,7 +705,7 @@ function cartaoInsp(x){
   </div>`;
 }
 function cartaoNC(x){
-  const admin = PERFIL.papel === "admin";
+  const admin = papel() === "admin";
   const prazo = x.tipo === "NC" && x.prazo_limite ? `<span class="tag${vencida(x) ? " venc" : ""}">${vencida(x) ? "Vencido · " : "Prazo "}${dataBR(x.prazo_limite)}</span>` : "";
   const nf = (x.fotos?.length || 0) + (x.fotos_correcao?.length || 0);
   return `<div class="item${x.tipo === "CI" ? " ci" : ""}">
@@ -541,8 +754,8 @@ async function abrirTratativa(id){
   else if (x.status === PEDIDO && avaliador()) form = `<label class="f">Resposta ao pedido (obrigatória)<textarea id="tTexto" placeholder="Ex.: verificado em campo, correção adequada. / Faltou evidência de…"></textarea></label>
       <div class="btns"><button class="btn ok" type="button" id="tAceitar">Aceitar e encerrar</button><button class="btn no" type="button" id="tRejeitar">Rejeitar (volta para Aberta)</button></div><p class="hint" id="tMsg"></p>`;
   else if (x.status === PEDIDO) form = `<p class="hint">Pedido de encerramento enviado. Aguardando a avaliação do inspetor ou do administrador.</p>`;
-  else if (PERFIL.papel === "executora" && x.status === "Encerrada") form = `<p class="hint">Observação encerrada.</p>`;
-  else if (PERFIL.papel === "executora") form = `<p class="hint">Esta observação não está aberta para pedido de encerramento (situação: ${esc(x.status)}).</p>`;
+  else if (papel() === "executora" && x.status === "Encerrada") form = `<p class="hint">Observação encerrada.</p>`;
+  else if (papel() === "executora") form = `<p class="hint">Esta observação não está aberta para pedido de encerramento (situação: ${esc(x.status)}).</p>`;
   $("#mForm").innerHTML = form; $("#mForm").hidden = !form;
   $("#modal").hidden = false; document.body.style.overflow = "hidden";
   // anexos (links temporários)
@@ -575,6 +788,7 @@ async function prepararArquivo(f){
 }
 const msgErro = (er) => String(er?.message || er).replace(/^[A-Z_]+:\s*/, "");
 async function enviarPedido(){
+  if (bloqueioSim()) return;
   const x = NC_ABERTA, texto = $("#tTexto").value.trim(), arqs = [...($("#tArq").files || [])];
   if (!texto) { $("#tMsg").textContent = "Descreva o que foi corrigido."; $("#tTexto").focus(); return; }
   if (arqs.length > 8) { $("#tMsg").textContent = "Envie no máximo 8 arquivos."; return; }
@@ -598,6 +812,7 @@ async function enviarPedido(){
   } catch (er) { $("#tMsg").textContent = "Não foi possível enviar: " + msgErro(er); b.disabled = false; }
 }
 async function avaliarPedido(aceitar){
+  if (bloqueioSim()) return;
   const x = NC_ABERTA, texto = $("#tTexto").value.trim();
   if (!texto) { $("#tMsg").textContent = "Escreva a resposta ao pedido."; $("#tTexto").focus(); return; }
   if (!confirm(aceitar ? "Aceitar o pedido e ENCERRAR esta observação?" : "Rejeitar o pedido? A observação volta para Aberta e a executora verá a sua resposta.")) return;
@@ -636,6 +851,7 @@ document.addEventListener("click", async (e) => {
   if (pdf) { const w = window.open("", "_blank"); try { const u = await urlAssinada(pdf.dataset.pdf); if (w) w.location = u; else location.href = u; } catch (er) { if (w) w.close(); alert("Não foi possível abrir o PDF: " + er.message); } return; }
   const ap = e.target.closest("[data-apagar]");
   if (ap) {
+    if (bloqueioSim()) return;
     const lv = DADOS.lv.find((r) => r.id === ap.dataset.apagar);
     if (!confirm(`Apagar definitivamente a inspeção ${lv.codigo}, com os desvios, as fotos e o PDF?\n\nNão dá para desfazer.`)) return;
     ap.disabled = true; ap.textContent = "Apagando…";
@@ -662,6 +878,7 @@ document.addEventListener("click", async (e) => {
 $("#listaDesv").addEventListener("change", async (e) => {
   const s = e.target.closest("[data-status]"); if (!s) return;
   const id = Number(s.dataset.status); const x = DADOS.nc.find((r) => r.id === id); const antes = x.status;
+  if (bloqueioSim()) { s.value = antes; return; }
   s.disabled = true;
   const { error } = await sb.from("nao_conformidades").update({ status: s.value, atualizada_em: new Date().toISOString() }).eq("id", id);
   s.disabled = false;
@@ -688,6 +905,119 @@ $("#btnApagarTestes").addEventListener("click", async () => {
     await carregar();
   } catch (er) { alert("Não foi possível apagar tudo: " + er.message + "\nTente de novo."); }
   finally { b.disabled = false; b.textContent = "Apagar todos os testes"; }
+});
+
+/* ---------- menu Administração ---------- */
+function abrirAdm(foco){
+  if (PERFIL?.papel !== "admin") return;
+  const emps = [...new Set(DADOS.lv.filter((x) => !x.teste).map((x) => x.executora).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  if (!emps.length) emps.push("Compec Galasso");
+  $("#simEmpresa").innerHTML = emps.map((v) => `<option${v === SIM?.empresa ? " selected" : ""}>${esc(v)}</option>`).join("");
+  $("#simPapel").value = SIM?.papel || ""; $("#simEmpBox").hidden = $("#simPapel").value !== "executora";
+  $("#admPainel").hidden = false; document.body.style.overflow = "hidden";
+  carregarSugestoes(); carregarListasAdm();
+  if (foco === "sug") { const rot = { inspetor: "Inspetor", consulta: "Consulta", executora: "Executora" }; if (SIM?.papel && !$("#sugTela").value) $("#sugTela").value = "Tela inicial · visão " + rot[SIM.papel] + (SIM.papel === "executora" ? " (" + SIM.empresa + ")" : ""); setTimeout(() => { $("#secSug").scrollIntoView({ block: "start" }); $("#sugTexto").focus(); }, 50); }
+}
+function fecharAdm(){ $("#admPainel").hidden = true; document.body.style.overflow = ""; }
+$("#btnAdm").addEventListener("click", () => abrirAdm());
+$("#admFechar").addEventListener("click", fecharAdm);
+$("#admPainel").addEventListener("click", (e) => { if (e.target.id === "admPainel") fecharAdm(); });
+$("#simPapel").addEventListener("change", () => { $("#simEmpBox").hidden = $("#simPapel").value !== "executora"; });
+function aplicarSim(novo){
+  SIM = novo; try { novo ? sessionStorage.setItem("lvsst_sim", JSON.stringify(novo)) : sessionStorage.removeItem("lvsst_sim"); } catch {}
+  INSP_SEL = null; $("#fStatus").value = "__abertos"; cabecalhoPerfil(); render(); fecharAdm(); scrollTo({ top: 0 });
+}
+$("#simAplicar").addEventListener("click", () => {
+  const p = $("#simPapel").value;
+  if (p === "executora" && MODO_TESTE) alert("Atenção: o modo teste está ligado. A executora não vê testes, então a simulação vai mostrar a tela vazia. Desligue o modo teste para ver os dados reais.");
+  aplicarSim(p ? { papel: p, empresa: p === "executora" ? $("#simEmpresa").value : "" } : null);
+});
+document.addEventListener("click", (e) => {
+  if (e.target.id === "simSair") aplicarSim(null);
+  else if (e.target.id === "simSug") abrirAdm("sug");
+  else if (simulando() && e.target.closest("#acoes a")) { if (!confirm("Você está simulando outro perfil. A LV abre de verdade, com o seu usuário de administrador. Continuar?")) e.preventDefault(); }
+});
+// sugestões (tabela "sugestoes", só admin)
+let SUGS = [];
+async function carregarSugestoes(){
+  const { data, error } = await sb.from("sugestoes").select("*").order("criado_em", { ascending: false }).limit(500);
+  if (error) { $("#sugLista").innerHTML = `<p class="hint">Não foi possível carregar as sugestões: ${esc(error.message)}</p>`; return; }
+  SUGS = data; listarSugestoes();
+}
+function listarSugestoes(){
+  const todas = $("#sugVerTodas").checked, l = SUGS.filter((x) => todas || !x.resolvida);
+  $("#sugLista").innerHTML = l.length ? l.map((x) => `<div class="sug${x.resolvida ? " ok" : ""}"><div class="q">${dataHoraBR(x.criado_em)} · ${esc(x.autor_nome || "")}${x.tela ? " · " + esc(x.tela) : ""}</div><div class="t">${esc(x.texto)}</div><button class="lnk" type="button" data-sugok="${x.id}">${x.resolvida ? "Reabrir" : "Marcar como resolvida"}</button> · <button class="lnk" type="button" data-sugdel="${x.id}" style="color:var(--nc)">Apagar</button></div>`).join("")
+    : `<p class="hint">${SUGS.length ? "Nenhuma sugestão pendente." : "Nenhuma sugestão anotada ainda."}</p>`;
+}
+$("#sugVerTodas").addEventListener("change", listarSugestoes);
+$("#sugSalvar").addEventListener("click", async () => {
+  const texto = $("#sugTexto").value.trim(); if (!texto) { $("#sugMsg").textContent = "Escreva a sugestão."; return; }
+  $("#sugSalvar").disabled = true; $("#sugMsg").textContent = "Salvando…";
+  const { error } = await sb.from("sugestoes").insert({ tela: $("#sugTela").value.trim() || null, texto, autor_nome: PERFIL.nome });
+  $("#sugSalvar").disabled = false;
+  if (error) { $("#sugMsg").textContent = "Não foi possível salvar: " + error.message; return; }
+  $("#sugTexto").value = ""; $("#sugMsg").textContent = "Sugestão salva."; carregarSugestoes();
+});
+$("#sugLista").addEventListener("click", async (e) => {
+  const ok = e.target.closest("[data-sugok]"), del = e.target.closest("[data-sugdel]");
+  if (ok) { const x = SUGS.find((s) => s.id === Number(ok.dataset.sugok)); const { error } = await sb.from("sugestoes").update({ resolvida: !x.resolvida }).eq("id", x.id); if (error) alert(error.message); else carregarSugestoes(); }
+  if (del) { if (!confirm("Apagar esta sugestão?")) return; const { error } = await sb.from("sugestoes").delete().eq("id", Number(del.dataset.sugdel)); if (error) alert(error.message); else carregarSugestoes(); }
+});
+$("#sugCopiar").addEventListener("click", async () => {
+  const p = SUGS.filter((x) => !x.resolvida);
+  if (!p.length) { $("#sugMsg").textContent = "Não há sugestões pendentes."; return; }
+  const txt = p.map((x, i) => `${i + 1}. ${x.tela ? "[" + x.tela + "] " : ""}${x.texto}`).join("\n");
+  try { await navigator.clipboard.writeText(txt); $("#sugMsg").textContent = `${p.length} sugest${p.length === 1 ? "ão copiada" : "ões copiadas"}. É só colar na conversa com o Claude.`; }
+  catch { prompt("Copie o texto:", txt); }
+});
+
+// listas do formulário (Frente/Atividade, Ponto de controle/Local, Encarregado/Responsável)
+let LISTAS = [];
+const LOTES = { L1: "Lote 1", L2: "Lote 2" };
+async function carregarListasAdm(){
+  const { data, error } = await sb.from("listas_formulario").select("*").order("nome");
+  if (error) { $("#lsItens").innerHTML = `<p class="hint">Não foi possível carregar as listas: ${esc(error.message)}</p>`; return; }
+  LISTAS = data; mostrarListasAdm();
+}
+function mostrarListasAdm(){
+  const t = $("#lsTipo").value;
+  document.querySelectorAll(".lsPonto").forEach((e) => e.hidden = t !== "ponto");
+  const l = LISTAS.filter((x) => x.tipo === t).sort((a, b) => (b.ativo - a.ativo) || a.nome.localeCompare(b.nome, "pt-BR"));
+  $("#lsItens").innerHTML = l.length ? l.map((x) => `<div class="lsi${x.ativo ? "" : " off"}"><span>${esc(x.nome)}${t === "ponto" ? `<br><small>${x.projeto ? LOTES[x.projeto] || esc(x.projeto) : "Todos os lotes"}${x.lat != null ? ` · ${Number(x.lat).toFixed(5)}, ${Number(x.lon).toFixed(5)}` : " · sem coordenada"}</small>` : ""}</span>
+      <button class="btn sec sm" type="button" data-lsat="${x.id}">${x.ativo ? "Desativar" : "Reativar"}</button><button class="btn sec sm" type="button" data-lsdel="${x.id}" style="color:var(--nc)" aria-label="Apagar">✕</button></div>`).join("")
+    : `<p class="hint">Nenhum item nesta lista.</p>`;
+}
+$("#lsTipo").addEventListener("change", mostrarListasAdm);
+$("#lsGps").addEventListener("click", () => {
+  if (!navigator.geolocation) { $("#lsMsg").textContent = "Este aparelho não informa a localização."; return; }
+  $("#lsMsg").textContent = "Obtendo a localização…";
+  navigator.geolocation.getCurrentPosition((p) => { $("#lsLat").value = p.coords.latitude.toFixed(6); $("#lsLon").value = p.coords.longitude.toFixed(6); $("#lsMsg").textContent = `Localização obtida (±${Math.round(p.coords.accuracy)} m).`; },
+    () => { $("#lsMsg").textContent = "Não foi possível obter a localização."; }, { enableHighAccuracy: true, timeout: 15000 });
+});
+$("#lsAdd").addEventListener("click", async () => {
+  const t = $("#lsTipo").value, nome = $("#lsNome").value.trim().replace(/\s+/g, " ");
+  if (!nome) { $("#lsMsg").textContent = "Informe o nome."; $("#lsNome").focus(); return; }
+  const novo = { tipo: t, nome };
+  if (t === "ponto") {
+    novo.projeto = $("#lsProjeto").value || null;
+    const la = $("#lsLat").value.trim().replace(",", "."), lo = $("#lsLon").value.trim().replace(",", ".");
+    if (la || lo) {
+      const nla = Number(la), nlo = Number(lo);
+      if (!la || !lo || !isFinite(nla) || !isFinite(nlo) || Math.abs(nla) > 90 || Math.abs(nlo) > 180) { $("#lsMsg").textContent = "Coordenada inválida. Use graus decimais, ex.: -22.966 e -45.642."; return; }
+      novo.lat = nla; novo.lon = nlo;
+    }
+  }
+  $("#lsAdd").disabled = true; $("#lsMsg").textContent = "Incluindo…";
+  const { error } = await sb.from("listas_formulario").insert(novo);
+  $("#lsAdd").disabled = false;
+  if (error) { $("#lsMsg").textContent = /duplicate|unique/i.test(error.message) ? "Este item já existe na lista (se estiver desativado, use Reativar)." : "Não foi possível incluir: " + error.message; return; }
+  $("#lsNome").value = ""; $("#lsLat").value = ""; $("#lsLon").value = ""; $("#lsMsg").textContent = `“${nome}” incluído.`;
+  carregarListasAdm();
+});
+$("#lsItens").addEventListener("click", async (e) => {
+  const at = e.target.closest("[data-lsat]"), del = e.target.closest("[data-lsdel]");
+  if (at) { const x = LISTAS.find((r) => r.id === Number(at.dataset.lsat)); const { error } = await sb.from("listas_formulario").update({ ativo: !x.ativo }).eq("id", x.id); if (error) alert(error.message); else carregarListasAdm(); }
+  if (del) { const x = LISTAS.find((r) => r.id === Number(del.dataset.lsdel)); if (!confirm(`Apagar “${x.nome}” da lista? As inspeções já feitas não mudam.`)) return; const { error } = await sb.from("listas_formulario").delete().eq("id", x.id); if (error) alert(error.message); else carregarListasAdm(); }
 });
 
 /* ---------- CSV ---------- */
