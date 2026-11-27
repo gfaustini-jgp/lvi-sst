@@ -2,9 +2,9 @@
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | **Tela inicial**: login, os botões *Aplicar nova LV* e *Registrar desvio avulso* no topo e, logo abaixo, o **Painel** (filtros, indicadores, gráficos, inspeções e desvios em aberto). No rodapé: Modo teste, Trocar minha senha e Usuários (admin). Sem internet, os dois botões continuam funcionando e o Painel volta quando a conexão voltar. O papel `consulta` vê só o Painel. |
+| `index.html` | **Tela inicial**: login, os botões *Aplicar nova LV* e *Registrar OBS avulsa* no topo e, logo abaixo, o **Painel** (filtros, indicadores, gráficos, inspeções e OBS em aberto). No rodapé: Modo teste, Trocar minha senha e Usuários (admin). Sem internet, os dois botões continuam funcionando e o Painel volta quando a conexão voltar. O papel `consulta` vê só o Painel. |
 | `lv.html` | A LV de pauta fixa. Ao concluir, gera o PDF como antes e envia a LV completa, as fotos e o PDF ao banco. |
-| `avulso.html` | Inspeção aberta / desvio avulso: cabeçalho e apontamentos livres. Ao finalizar, gera o PDF e envia ao banco. |
+| `avulso.html` | Inspeção aberta / OBS avulsa: cabeçalho e apontamentos livres. Ao finalizar, gera o PDF e envia ao banco. |
 | `usuarios.html` | **Usuários** (só admin): cadastrar usuários, mudar nome/papel/ativo e **definir senha provisória** de qualquer um, sem depender de e-mail. Acesso pela tela de início › “Usuários (cadastro e senhas)”. |
 | `consulta.html` | Só redireciona para a tela inicial (para links antigos continuarem funcionando). |
 | `supabase/functions/gerenciar-usuarios` | Função de servidor usada pela página Usuários (já publicada no projeto pelo Claude). |
@@ -29,9 +29,9 @@
 2. **Table Editor › perfis**: para cada usuário, ajuste:
    - `nome`: nome completo. É o que vai no campo Inspetor e no PDF.
    - `papel`:
-     - `inspetor`: preenche e envia, vê tudo e edita as próprias inspeções, mesmo depois de enviadas. Não apaga nem muda a situação dos desvios.
+     - `inspetor`: preenche e envia, vê tudo e edita as próprias inspeções, mesmo depois de enviadas. Não apaga nem muda a situação dos OBS.
      - `consulta`: só vê (ex.: DER, cliente).
-     - `admin`: faz tudo, inclusive editar e apagar qualquer inspeção, mudar a situação dos desvios e apagar os testes. **Coloque você como `admin`.**
+     - `admin`: faz tudo, inclusive editar e apagar qualquer inspeção, mudar a situação dos OBS e apagar os testes. **Coloque você como `admin`.**
    - `ativo`: **marque ✓ para liberar o acesso** (todo usuário novo nasce inativo). Desmarque para bloquear alguém sem apagar o histórico.
 3. Senha esquecida: **Authentication › Users › (usuário) › Send password recovery**, ou apague e crie de novo.
 
@@ -69,10 +69,10 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
    - [ ] LV completa com NC, CI e fotos › concluir › PDF com marca "TESTE" e código `#T001_…`
    - [ ] Desvio avulso com 2 apontamentos › finalizar
    - [ ] LV sem internet (modo avião) › concluir › religar a internet › conferir que foi enviada sozinha
-   - [ ] Painel: filtros, "Ver desvios", fotos, PDF, CSV; mudar a situação de um desvio (admin)
+   - [ ] Painel: filtros, "Ver OBS", fotos, PDF, CSV; mudar a situação de um desvio (admin)
    - [ ] Editar uma inspeção pelo Painel, de outro aparelho
    - [ ] Entrar com um usuário `inspetor` e um `consulta` e conferir o que cada um pode fazer
-4. Quando terminar: **Painel › Apagar todos os testes** (só admin). Isso remove do banco todas as inspeções de teste, com desvios, fotos e PDFs. As reais não são afetadas.
+4. Quando terminar: **Painel › Apagar todos os testes** (só admin). Isso remove do banco todas as inspeções de teste, com OBS, fotos e PDFs. As reais não são afetadas.
 5. Na tela de início, desligue o **Modo teste** e responda **OK** para apagar também os rascunhos e fotos de teste do aparelho. Faça isso em cada aparelho usado no teste.
 
 **O que o modo teste garante**
@@ -86,7 +86,7 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
 
 1. Confirme que o **Modo teste está desligado** em todos os aparelhos: não pode aparecer a faixa amarela.
 2. Cadastre os demais usuários (A2) e mande a cada um o endereço, o e-mail e a senha.
-3. A primeira inspeção real recebe **#033** (as #001–#032 são as LVs antigas importadas). LV e desvio avulso seguem a mesma sequência.
+3. A primeira inspeção real recebe **#033** (as #001–#032 são as LVs antigas importadas). LV e OBS avulsa seguem a mesma sequência.
 4. Nas primeiras semanas, confira no Painel se tudo chega, e de vez em quando exporte os CSV como cópia de segurança.
 
 ## Como funciona no dia a dia
@@ -102,7 +102,7 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
   - Para mudar o número inicial, troque `32` na função `proxima_numero` do `schema.sql` e `NUMERO_INICIAL` no `lv.html` e no `avulso.html`.
 - **Correção**: o autor pode corrigir a própria LV a qualquer momento, e o administrador pode corrigir qualquer uma. Só o **administrador** apaga.
   - **No aparelho onde a LV foi feita**: faixa verde › **Reabrir para correção**.
-  - **De qualquer aparelho**: na tela inicial, caixa *Inspeções* do Painel › **Editar**. Vale para LV e para desvio avulso. O botão aparece nas LVs do próprio usuário, e em todas para o admin. A LV abre no app com as fotos, em modo de correção. Ao concluir de novo, o registro é atualizado e o inspetor original é mantido. Itens que deixaram de ser NC saem da lista, e a situação das NCs que continuam é mantida.
+  - **De qualquer aparelho**: na tela inicial, caixa *Inspeções* do Painel › **Editar**. Vale para LV e para OBS avulsa. O botão aparece nas LVs do próprio usuário, e em todas para o admin. A LV abre no app com as fotos, em modo de correção. Ao concluir de novo, o registro é atualizado e o inspetor original é mantido. Itens que deixaram de ser NC saem da lista, e a situação das NCs que continuam é mantida.
   - **Apagar**: na caixa *Inspeções* › **Apagar**. Remove a LV, as NCs, as fotos e o PDF, sem volta.
 - **CI** (correção imediata) entra na lista já como **Encerrada**. Respostas C e NA ficam só na LV completa.
 - **Código do desvio**:
@@ -111,15 +111,37 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
 - **Desvio avulso depois de finalizado**: continua editável no aparelho. Qualquer alteração fica marcada como **"⚠ Alterações ainda não enviadas"** até você tocar em *Finalizar* de novo (gera o PDF e envia) ou em *Enviar ao banco*. Pode ser finalizado sem apontamentos, e aí o PDF registra que nenhum desvio foi identificado.
 - **Tela de início**: avisa se há LV ou inspeção avulsa concluída neste aparelho que ainda não foi enviada ao banco.
 
+## Novidades da v3
+
+- **Respostas já como NA:** a LV abre com todas as perguntas marcadas como NA, e o inspetor muda só o que se aplica. O botão “Marcar restantes como NA” saiu.
+- **Nova LV direto:** “Aplicar nova LV” e “Registrar OBS avulsa” abrem direto uma inspeção nova. Uma LV em andamento vai para “Rascunhos salvos”; uma concluída ainda não enviada continua na tela até ser enviada.
+- **Resultado da inspeção:** o bloco com C, CI, NC, NA e conformidade fica entre o cabeçalho e as perguntas, na tela e no PDF.
+- **Resposta da executora:** ao responder uma OBS, a executora escolhe o motivo:
+  - **Solicitação de encerramento:** o inspetor ou o administrador aceita (OBS encerrada) ou rejeita;
+  - **Solicitação de prorrogação de prazo:** com o novo prazo proposto; aceita (o prazo muda) ou rejeitada (o prazo continua);
+  - **Envio de informação para acompanhamento** e **Outro motivo:** ficam só no histórico.
+
+  Ela pode tirar fotos na hora ou anexar arquivos. A tela mostra o prazo e se o envio está dentro ou fora dele em relação a hoje, e o histórico guarda essa informação.
+- **Fluxo das OBS:**
+  - **Inspetor e administrador:** podem encerrar uma OBS por conta própria, descrevendo o que verificaram e anexando fotos, ou mandar mensagens à executora.
+  - **Histórico:** fica como um chat, com a executora de um lado e a supervisão do outro.
+- **Meus rascunhos:**
+  - a LV e a OBS avulsa têm “Salvar rascunho”;
+  - os rascunhos aparecem na tela inicial, no topo das caixas Inspeções e OBS, só para quem começou o preenchimento e só no aparelho em que ele foi feito;
+  - são eliminados automaticamente 3 dias depois da última alteração, com as fotos.
+- **Sem assinaturas:** os campos de assinatura saíram do PDF.
+- **Observação (OBS):** o termo “desvio” foi trocado por “Observação (OBS)” em todo o site.
+- **Uso sem internet:** o arquivo `sw.js` guarda as páginas no aparelho. Depois de abrir o site uma vez com internet, ele abre e funciona sem sinal (com o último usuário que entrou), e as inspeções vão para o banco quando a conexão voltar. Suba o `sw.js` junto com as páginas.
+
 ## Análises do Painel
 
-- **Desvios por tema, por local e por frente/atividade:** contam todos os desvios do período, inclusive os da versão antiga, que continuam com a situação “Versão antiga”. No gráfico por tema, a cor separa os desvios em aberto dos encerrados/antigos.
+- **OBS por tema, por local e por frente/atividade:** contam todos os OBS do período, inclusive os da versão antiga, que continuam com a situação “Versão antiga”. No gráfico por tema, a cor separa os OBS em aberto dos encerrados/antigos.
 - **Mapa de calor das últimas 2 semanas:** horizonte fixo (hoje e os 13 dias anteriores), por tema e por dia, independente do filtro de datas.
 - **Mapa de calor de todo o histórico:** por tema e por semana, desde a primeira inspeção.
 - **Análise de recorrência:** em todo o histórico, a mesma pergunta da LV com desvio em mais de uma inspeção. Mostra:
-  - o percentual de desvios que repetem uma pergunta já apontada antes (em qualquer local e no mesmo local);
+  - o percentual de OBS que repetem uma pergunta já apontada antes (em qualquer local e no mesmo local);
   - as perguntas recorrentes que voltaram nas últimas 2 semanas;
-  - os desvios em que o inspetor escreveu que eram reincidentes;
+  - os OBS em que o inspetor escreveu que eram reincidentes;
   - a lista das 15 perguntas mais recorrentes, com uma faixa de semanas.
 
 Os filtros de projeto, executora, local, inspetor e origem valem para todas as análises.
@@ -138,12 +160,12 @@ No topo da tela inicial, o botão **⚙ Admin** abre:
 ## Perfil Executora e encerramento das observações
 
 - **Cadastro:** em Usuários, papel **Executora** + nome da empresa, igual ao campo “Executora” das inspeções (ex.: Compec Galasso).
-- **O que a executora vê:** só as inspeções e observações da própria empresa (os testes ficam de fora). Ela não aplica LV nem registra desvio avulso.
+- **O que a executora vê:** só as inspeções e observações da própria empresa (os testes ficam de fora). Ela não aplica LV nem registra OBS avulsa.
 - **Pedido de encerramento:** na observação Aberta ou Em atendimento, “Responder e solicitar encerramento”: escreve o que corrigiu, anexa fotos ou PDF (até 8) e envia. A situação passa a **Encerramento solicitado**.
 - **Avaliação:** inspetor e administrador veem a faixa “pedidos de encerramento aguardando avaliação” no topo e o indicador no Painel. Em “Avaliar pedido”, escrevem a resposta (obrigatória) e:
   - **Aceitar e encerrar** → **Encerrada**;
   - **Rejeitar** → volta para **Aberta**, e a executora pode responder de novo.
-- **Histórico:** todos os pedidos e respostas ficam guardados (tabela `nc_tratativas`), com autor, data e anexos. Aparecem em “Histórico da tratativa” e no CSV de desvios.
+- **Histórico:** todos os pedidos e respostas ficam guardados (tabela `nc_tratativas`), com autor, data e anexos. Aparecem em “Histórico da tratativa” e no CSV de OBS.
 - Observações “Versão antiga” não recebem pedido de encerramento; o administrador pode mudar a situação delas para Aberta, se for o caso.
 
 ## Onde ficam os dados

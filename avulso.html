@@ -64,6 +64,7 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
 .code{font-weight:700;font-size:15px;word-break:break-all}
 .actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .hist{font-size:13px;color:var(--mut)}
+@media (max-width:560px){header.top .logo{display:none}header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}header.top .saved{font-size:11px;max-width:84px;white-space:normal;line-height:1.2}}
 </style>
 <style>
 .ap{background:var(--card);border-radius:10px;margin-bottom:10px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06);border-left:3px solid var(--nc)}
@@ -73,7 +74,7 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
 .empty{text-align:center;color:var(--mut);font-size:14px;padding:18px 8px}
 .addap{width:100%;margin-bottom:12px;padding:14px;font-size:16px}
 .faixateste{background:#ffd60a;color:#1d1d1f;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
-.home{color:#fff;text-decoration:none;font-size:24px;line-height:1;padding:0 2px 3px 0}
+.home{color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:44px;height:36px;padding:0 10px 0 6px;border:1px solid rgba(255,255,255,.45);border-radius:18px;font-size:15px;font-weight:600;line-height:1;flex:0 0 auto}.home::before{content:"‹";font-size:28px;font-weight:400;margin-top:-3px}.home:active{background:rgba(255,255,255,.15)}
 .usr{font:inherit;font-size:12px;background:transparent;color:#ddd;border:1px solid #555;border-radius:14px;padding:3px 10px;cursor:pointer;white-space:nowrap}
 .login{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 .lbox{background:#fff;border-radius:12px;padding:22px 20px;width:100%;max-width:380px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
@@ -84,7 +85,7 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
 </style>
 </head>
 <body>
-<header class="top"><a class="home" href="index.html" title="Início">‹</a><span class="logo">JGP</span><h1>Desvio avulso · SST</h1><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><a class="home" href="index.html" title="Início">Início</a><span class="logo">JGP</span><h1>OBS avulsa · SST</h1><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
 <div class="faixateste" id="faixaTeste" hidden>MODO TESTE · não conta na numeração · apague depois no Painel</div>
 <main id="app">
   <div class="banner" id="concl" hidden></div>
@@ -120,12 +121,13 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
   <section class="card">
     <h2>Observações gerais</h2>
     <textarea id="h_obs" placeholder="Opcional"></textarea>
-    <p class="hint">O preenchimento fica salvo neste aparelho. Para recomeçar, use “Nova inspeção” depois de finalizar ou “Limpar” abaixo.</p>
+    <p class="hint">O preenchimento fica salvo neste aparelho na hora e aparece na tela inicial em “Meus rascunhos de OBS avulsa” (só para você). Rascunhos são eliminados automaticamente 3 dias depois da última alteração. Para recomeçar, use “Limpar” abaixo.</p>
     <button class="btn sec sm" id="btnLimpar" type="button">Limpar esta inspeção</button>
   </section>
 </main>
 <footer class="bar">
   <div class="st"><b id="stResp">0</b> apontamentos · <span id="stCrit"></span></div>
+  <button class="btn sec" id="btnRascunho" type="button">Salvar rascunho</button>
   <button class="btn" id="btnFinalizar" type="button">Finalizar</button>
 </footer>
 
@@ -133,7 +135,7 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
 <div class="login" id="login" hidden>
   <form class="lbox" id="loginForm">
     <span class="logo">JGP</span>
-    <h2>Desvio avulso · Entrar</h2>
+    <h2>OBS avulsa · Entrar</h2>
     <label class="f">E-mail<input id="lEmail" type="email" autocomplete="username" required></label>
     <label class="f">Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>
     <button class="btn" type="submit" id="lBtn">Entrar</button>
@@ -550,6 +552,7 @@ const MODEL = {"modelo": "LVI-SET-001", "grupos": [["Fator Pessoal e Comportamen
 const MODO_TESTE = (() => { try { return localStorage.getItem("lvsst_modo_teste") === "1"; } catch { return false; } })();
 const SUF = MODO_TESTE ? "_teste" : "";
 const STORE_KEY = "lvaberta_estado_v1" + SUF;
+const DRAFTS_KEY = "lvaberta_rascunhos_v1" + SUF;   // rascunhos guardados (aparecem na tela inicial, só para quem começou)
 // Histórico compartilhado com a LV de pauta fixa, para a ordem do dia (n) não repetir entre os dois tipos.
 const HIST_KEY = "lvsst_historico_v1" + SUF;
 /* ---------- banco de dados (Supabase): mesma URL e chave da LV ---------- */
@@ -612,14 +615,54 @@ function novoEstado(){
   return {
     id: "ia-" + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
     h: { projeto: "", executora: "", atividade: "", atividade_outra: "", ponto: "", ponto_outro: "", km: "", resp: "", data: hojeISO(), hora: agoraHM(), inspetor: ls.get("lvsst_inspetor") || "", lat: null, lon: null, obs: "" },
-    a: []
+    a: [],
+    dono: (ls.get("lvsst_perfil") || {}).id || null
   };
 }
 let S = ls.get(STORE_KEY) || novoEstado();
 if (!Array.isArray(S.a)) S.a = [];
+function vaziaIA(st){ return !st || (!(st.a || []).length && !st.h.obs?.trim() && !st.h.atividade && !st.h.ponto && !st.h.km && !st.h.resp); }
+function fotosIA(st){ return (st.a || []).flatMap((a) => a.fotos || []); }
+function rascunhosIA(){ return ls.get(DRAFTS_KEY) || []; }
+let FOTOS_A_APAGAR = [], AVISO_NOVA = "";
+// rascunhos são eliminados 3 dias depois da última alteração
+{
+  const velho = (st) => st?.alterado && Date.parse(st.alterado) < Date.now() - 3 * 864e5;
+  const d = rascunhosIA(), fica = d.filter((st) => !velho(st));
+  d.filter(velho).forEach((st) => FOTOS_A_APAGAR.push(...fotosIA(st)));
+  if (fica.length !== d.length) ls.set(DRAFTS_KEY, fica);
+  if (!S.final && velho(S) && !vaziaIA(S)) { FOTOS_A_APAGAR.push(...fotosIA(S)); S = novoEstado(); ls.set(STORE_KEY, S); }
+}
+{
+  const q = new URLSearchParams(location.search), rid = q.get("rascunho");
+  const guardarAtualIA = () => { if (!S.final && !vaziaIA(S)) { const d = rascunhosIA().filter((x) => x.id !== S.id); d.push(S); ls.set(DRAFTS_KEY, d); return true; } return false; };
+  if (rid) {
+    // "Continuar" um rascunho na tela inicial (avulso.html?rascunho=<id>)
+    history.replaceState(null, "", location.pathname);
+    const alvo = rascunhosIA().find((x) => x.id === rid);
+    if (alvo && rid !== S.id) {
+      if (S.final && !S.final.sync?.ok) AVISO_NOVA = "A inspeção finalizada que está no aparelho ainda não foi enviada ao banco. Ela continua na tela até ser enviada; depois disso, abra o rascunho de novo pela tela inicial.";
+      else {
+        if (S.final) FOTOS_A_APAGAR.push(...fotosIA(S)); else guardarAtualIA();
+        ls.set(DRAFTS_KEY, rascunhosIA().filter((x) => x.id !== rid)); S = alvo; ls.set(STORE_KEY, S);
+      }
+    }
+  } else if (q.get("nova") === "1" && !q.get("editar")) {
+    // "Registrar OBS avulsa" na tela inicial (avulso.html?nova=1): abre direto uma inspeção nova
+    history.replaceState(null, "", location.pathname);
+    if (S.final) {
+      if (S.final.sync?.ok) { FOTOS_A_APAGAR = fotosIA(S); S = novoEstado(); ls.set(STORE_KEY, S); }
+      else AVISO_NOVA = "A inspeção anterior ainda não foi enviada ao banco (ou tem alterações não enviadas). Ela aparece abaixo e será enviada assim que houver internet; depois disso, toque em “Nova inspeção”.";
+    } else {
+      if (guardarAtualIA()) AVISO_NOVA = "A OBS avulsa que estava em andamento foi guardada em “Meus rascunhos”, na tela inicial (eliminada em 3 dias se não for retomada).";
+      S = novoEstado(); ls.set(STORE_KEY, S);
+    }
+  }
+}
 function salvar(){
   // Grava na hora: o celular pode fechar a página a qualquer momento.
   if (S.final && (S.final.sync?.ok || !S.final.sync?.alterada)) S.final.sync = { ok: false, alterada: true, erro: "há alterações depois do envio" };
+  if (!S.final) S.alterado = new Date().toISOString();
   const ok = ls.set(STORE_KEY, S);
   $("#saved").textContent = ok ? "salvo " + agoraHM() : "não salvo";
   atualizarBarra(); mostrarSituacao();
@@ -719,7 +762,7 @@ function txtLimite(prazo){ if (prazo === "" || prazo == null || !S.h.data) retur
 /* ---------- apontamentos ---------- */
 function montarApontamentos(){
   const w = $("#aps");
-  if (!S.a.length) { w.innerHTML = '<div class="empty">Nenhum apontamento. Use “Novo apontamento” para registrar um desvio.</div>'; return; }
+  if (!S.a.length) { w.innerHTML = '<div class="empty">Nenhum apontamento. Use “Novo apontamento” para registrar uma OBS.</div>'; return; }
   w.innerHTML = S.a.map((a, i) => {
     const lim = txtLimite(a.prazo);
     return `<div class="ap" data-i="${i}">
@@ -828,7 +871,7 @@ function abrirFinalizar(){
     <div class="counts"><div><b>${S.a.length}</b><span>Total</span></div>${GRAV.slice().reverse().map((g) => `<div><b>${c[g]}</b><span>${g}</span></div>`).join("")}</div>
     ${errs.length ? `<p><b>Antes de finalizar, complete:</b></p><ul class="errs">${errs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <div class="actions"><button class="btn sec" id="mFechar" type="button">Voltar ao preenchimento</button></div>`
-    : `${S.a.length ? "" : '<p class="hint">Inspeção sem apontamentos: o PDF registrará que nenhum desvio foi identificado.</p>'}
+    : `${S.a.length ? "" : '<p class="hint">Inspeção sem apontamentos: o PDF registrará que nenhuma OBS foi identificada.</p>'}
       <label class="f">Número da aplicação (#)<input id="mNum" type="number" min="1" inputmode="numeric" value="${S.final?.num || proximoNumeroLocal()}"></label>
       <label class="f">Ordem da inspeção no dia (n)<input id="mOrdem" type="number" min="1" inputmode="numeric" value="${S.final?.n || ordemDoDia()}"></label>
       <p class="hint" id="mHintOrdem">Sem internet, confira o último número usado e se outro inspetor já registrou inspeção nesta data. O sufixo -2, -3… só aparece a partir da 2ª inspeção do dia.</p>
@@ -911,6 +954,7 @@ async function novaLV(){
 
 /* ---------- situação do envio ---------- */
 function mostrarSituacao(){
+  const br = document.getElementById("btnRascunho"); if (br) br.hidden = !!S.final;
   const b = $("#concl"); if (!b) return;
   if (!S.final) { b.hidden = true; return; }
   const sy = S.final.sync; b.hidden = false;
@@ -960,6 +1004,12 @@ function aplicarPerfil(){
   if (PERFIL?.papel === "executora" || PERFIL?.papel === "consulta") { location.replace("index.html"); return; }
   $("#login").hidden = true;
   const b = $("#btnUser"); b.hidden = false; b.textContent = (PERFIL.nome || PERFIL.email).split(" ")[0] + " ▾";
+  // rascunho de outro usuário neste aparelho: guarda para o dono e começa uma inspeção nova
+  if (!S.final && S.dono && S.dono !== PERFIL.id) {
+    if (!vaziaIA(S)) { const d = rascunhosIA().filter((x) => x.id !== S.id); d.push(S); ls.set(DRAFTS_KEY, d); }
+    S = novoEstado(); S.dono = PERFIL.id; ls.set(STORE_KEY, S); location.reload(); return;
+  }
+  if (!S.final && !S.dono) { S.dono = PERFIL.id; ls.set(STORE_KEY, S); }
   const el = $("#h_inspetor"); el.readOnly = true;
   if (!S.final && PERFIL.nome && S.h.inspetor !== PERFIL.nome) { S.h.inspetor = PERFIL.nome; el.value = PERFIL.nome; salvar(); }
   carregarListas();
@@ -1155,7 +1205,7 @@ async function gerarPDF(codigo){
   y += 2;
   font(10.5, "bold"); pdf.text("Apontamentos", M, y + 2); font(8, "normal", [140,140,145]); pdf.text(`(${S.a.length})`, M + 27, y + 2);
   y += 4; pdf.setDrawColor(29,29,31); pdf.setLineWidth(0.4); pdf.line(M, y, W - M, y); y += 1;
-  if (!S.a.length) { font(9, "italic", [110,110,115]); pdf.text("Nenhum desvio identificado nesta inspeção.", M, y + 6); y += 10; }
+  if (!S.a.length) { font(9, "italic", [110,110,115]); pdf.text("Nenhuma OBS identificada nesta inspeção.", M, y + 6); y += 10; }
 
   const fotoBox = async (id, x, yy, w, h, legenda) => {
     const url = id ? await fotoGet(id) : null; if (!url) return 0;
@@ -1219,9 +1269,6 @@ async function gerarPDF(codigo){
   y += 19;
   font(7, "normal", [140,140,145]); pdf.text("Inspeção sem pauta fixa: não há cálculo de % de conformidade. Apontamentos classificados por criticidade.", M, y); y += 5;
   if (S.h.obs?.trim()) { const l = linhas("Observações gerais: " + S.h.obs, CW, 8.5); font(8.5); pdf.text(l, M, y + 2); y += l.length * LH(8.5) + 4; }
-  y += 10;
-  pdf.setDrawColor(150,150,155); pdf.setLineWidth(0.25); pdf.line(M, y, M + 80, y); pdf.line(W - M - 80, y, W - M, y);
-  font(8, "normal", [85,85,90]); pdf.text(`Inspetor: ${S.h.inspetor} (JGP)`, M, y + 4); pdf.text("Ciente: Encarregado / Executora", W - M - 80, y + 4);
 
   const tot = pdf.getNumberOfPages();
   for (let p = 1; p <= tot; p++) { pdf.setPage(p);
@@ -1234,9 +1281,25 @@ async function gerarPDF(codigo){
 montarCabecalho();
 montarApontamentos();
 atualizarBarra();
+if (FOTOS_A_APAGAR.length) setTimeout(() => FOTOS_A_APAGAR.forEach((id) => fotoDel(id).catch(() => {})), 500);
+if (AVISO_NOVA) setTimeout(() => alert(AVISO_NOVA), 300);
 $("#btnAdd").addEventListener("click", novoApontamento);
 $("#btnFinalizar").addEventListener("click", abrirFinalizar);
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").classList.remove("open"); });
+$("#btnRascunho").addEventListener("click", () => {
+  salvar();
+  const sh = $("#sheet");
+  sh.innerHTML = `<h3>Rascunho salvo</h3>
+    <p>Salvo às ${agoraHM()} neste aparelho. Ele aparece na tela inicial, em “Meus rascunhos de OBS avulsa”, visível só para você. <b>Rascunhos são eliminados automaticamente 3 dias depois da última alteração.</b></p>
+    <div class="actions">
+      <a class="btn" href="index.html">Voltar à tela inicial</a>
+      <button class="btn sec" id="rCont" type="button">Continuar preenchendo</button>
+      <button class="btn sec" id="rOutra" type="button">Guardar e começar outra</button>
+    </div>`;
+  $("#modal").classList.add("open");
+  $("#rCont").onclick = () => $("#modal").classList.remove("open");
+  $("#rOutra").onclick = () => { if (!vaziaIA(S)) { const d = rascunhosIA().filter((x) => x.id !== S.id); d.push(S); ls.set(DRAFTS_KEY, d); } S = novoEstado(); ls.set(STORE_KEY, S); location.reload(); };
+});
 $("#btnLimpar").addEventListener("click", async () => {
   if (!confirm(`Apagar todo o preenchimento desta inspeção, inclusive as fotos?${S.final && !S.final.sync?.ok ? "\n\nATENÇÃO: ela ainda não foi enviada ao banco de dados." : ""}`)) return;
   for (const a of S.a) for (const id of a.fotos || []) await fotoDel(id);
@@ -1247,5 +1310,7 @@ mostrarSituacao();
 if (MODO_TESTE) $("#faixaTeste").hidden = false;
 iniciarLogin();
 </script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+
 </body>
 </html>

@@ -10,7 +10,7 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 header.top{position:sticky;top:0;z-index:10;background:var(--ink);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}
-.home{color:#fff;text-decoration:none;font-size:24px;line-height:1;padding:0 2px 3px 0}
+.home{color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:44px;height:36px;padding:0 10px 0 6px;border:1px solid rgba(255,255,255,.45);border-radius:18px;font-size:15px;font-weight:600;line-height:1;flex:0 0 auto}.home::before{content:"‹";font-size:28px;font-weight:400;margin-top:-3px}.home:active{background:rgba(255,255,255,.15)}
 .logo{background:#fff;color:#000;font-weight:800;padding:2px 6px;font-size:13px}
 header.top h1{font-size:15px;margin:0;font-weight:600;flex:1}
 main{max-width:900px;margin:0 auto;padding:14px 16px 40px}
@@ -36,10 +36,12 @@ input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:
 .login{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 .lbox{background:#fff;border-radius:12px;padding:22px 20px;width:100%;max-width:380px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
 .lbox h2{font-size:17px;margin:10px 0 14px}.lbox .btn{width:100%;margin-top:6px}.lbox label.f{margin-bottom:10px}
+.lnk{background:none;border:0;padding:0;font:inherit;font-size:13px;color:#0a66c2;text-decoration:underline;cursor:pointer}
+@media (max-width:560px){header.top .logo{display:none}header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}header.top .saved{font-size:11px;max-width:84px;white-space:normal;line-height:1.2}}
 </style>
 </head>
 <body>
-<header class="top"><a class="home" href="index.html" title="Início">‹</a><span class="logo">JGP</span><h1>Usuários · SST SP-123</h1></header>
+<header class="top"><a class="home" href="index.html" title="Início">Início</a><span class="logo">JGP</span><h1>Usuários · SST SP-123</h1></header>
 
 <main id="app" hidden>
   <section class="card">
@@ -88,6 +90,13 @@ const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 let EU = null, USERS = [];
 const PAPEIS = [["inspetor","Inspetor"],["consulta","Consulta"],["admin","Administrador"],["executora","Executora"]];
 
+// senhas definidas nesta tela ficam à mostra (só neste aparelho, por 7 dias), para copiar e mandar ao usuário.
+// O sistema guarda as senhas criptografadas e não consegue mostrá-las depois: se perder, defina outra.
+const SENHAS_KEY = "lvsst_senhas_definidas";
+function senhasGuardadas(){ try { const o = JSON.parse(localStorage.getItem(SENHAS_KEY) || "{}"); const lim = Date.now() - 7 * 864e5; for (const k in o) if (o[k].em < lim) delete o[k]; return o; } catch { return {}; } }
+function guardarSenha(id, senha){ const o = senhasGuardadas(); o[id] = { senha, em: Date.now() }; try { localStorage.setItem(SENHAS_KEY, JSON.stringify(o)); } catch {} }
+function esquecerSenha(id){ const o = senhasGuardadas(); delete o[id]; try { localStorage.setItem(SENHAS_KEY, JSON.stringify(o)); } catch {} }
+const quando = (t) => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 function gerarSenha(){ const c = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const a = new Uint32Array(10); crypto.getRandomValues(a); return [...a].map((n) => c[n % c.length]).join(""); }
 async function chamar(body){
   const { data, error } = await sb.functions.invoke("gerenciar-usuarios", { body });
@@ -121,6 +130,7 @@ async function carregar(){
   const { data, error } = await sb.from("perfis").select("id,email,nome,papel,ativo,empresa,criado_em").order("nome");
   if (error) { $("#lista").innerHTML = `<p class="msg er">Erro: ${esc(error.message)}</p>`; return; }
   USERS = data; $("#tot").textContent = `(${data.length})`;
+  const SG = senhasGuardadas();
   $("#lista").innerHTML = data.map((u) => `<div class="u" data-id="${esc(u.id)}">
     <div class="l1"><b>${esc(u.nome || "(sem nome)")}</b><span>${esc(u.email)}</span><span class="tag ${u.ativo ? "on" : "off"}">${u.ativo ? "Ativo" : "Inativo"}</span>${u.id === EU.id ? '<span class="tag">você</span>' : ""}</div>
     <div class="row">
@@ -131,11 +141,14 @@ async function carregar(){
       <button class="btn sm" type="button" data-salvar>Salvar</button>
     </div>
     <div class="row" style="margin-top:8px">
-      <label class="f">Nova senha (mín. 8)<input data-c="senha" type="text" autocomplete="off" placeholder="digite ou gere"></label>
+      <label class="f">${SG[u.id] ? "Senha definida" : "Nova senha (mín. 8)"}<input data-c="senha" type="text" autocomplete="off" placeholder="digite ou gere" value="${esc(SG[u.id]?.senha || "")}"></label>
       <button class="btn sec sm" type="button" data-gerar>Gerar</button>
       <button class="btn sec sm" type="button" data-senha>Definir senha</button>
+      ${SG[u.id] ? `<button class="btn sec sm" type="button" data-copiar>Copiar</button>` : ""}
     </div>
+    ${SG[u.id] ? `<p class="msg ok" style="margin-top:6px">Senha definida em ${quando(SG[u.id].em)}. Copie e mande ao usuário. <button class="lnk" type="button" data-esquecer>Ocultar</button></p>` : ""}
     <p class="msg" data-msg></p>
+    ${u.id === EU.id ? "" : `<div class="row" style="margin-top:6px;justify-content:flex-end"><button class="lnk" type="button" data-excluir style="color:#c62828">Excluir usuário</button></div>`}
   </div>`).join("");
 }
 $("#lista").addEventListener("click", async (e) => {
@@ -160,9 +173,19 @@ $("#lista").addEventListener("click", async (e) => {
     const s = v("senha").value.trim();
     if (s.length < 8) { er("A senha precisa ter pelo menos 8 caracteres."); return; }
     e.target.disabled = true; msg.className = "msg"; msg.textContent = "Definindo…";
-    try { await chamar({ acao: "senha", user_id: id, senha: s }); ok(`Senha definida. Informe a ${u.nome || u.email}: ${s}`); }
-    catch (x) { er("Não foi possível definir: " + x.message); }
-    finally { e.target.disabled = false; }
+    try { await chamar({ acao: "senha", user_id: id, senha: s }); guardarSenha(id, s); carregar(); }
+    catch (x) { er("Não foi possível definir: " + x.message); e.target.disabled = false; }
+  }
+  if (e.target.matches("[data-copiar]")) {
+    const t = `Site: ${location.href.replace(/usuarios\.html.*$/, "")}\nE-mail: ${u.email}\nSenha: ${v("senha").value}`;
+    try { await navigator.clipboard.writeText(t); ok("Copiado: endereço do site, e-mail e senha. É só colar na mensagem para o usuário."); } catch { prompt("Copie:", t); }
+  }
+  if (e.target.matches("[data-esquecer]")) { esquecerSenha(id); carregar(); }
+  if (e.target.matches("[data-excluir]")) {
+    if (!confirm(`Excluir o usuário ${u.nome || u.email} (${u.email})?\n\nEle perde o acesso e o cadastro é apagado. Não dá para desfazer.`)) return;
+    e.target.disabled = true; msg.className = "msg"; msg.textContent = "Excluindo…";
+    try { await chamar({ acao: "excluir", user_id: id }); esquecerSenha(id); carregar(); }
+    catch (x) { er(x.message); e.target.disabled = false; }
   }
 });
 
@@ -179,8 +202,9 @@ $("#fNovo").addEventListener("submit", async (e) => {
   const body = { acao: "criar", nome: $("#nNome").value.trim(), email: $("#nEmail").value.trim(), papel: $("#nPapel").value, senha: $("#nSenha").value.trim(), empresa: $("#nPapel").value === "executora" ? $("#nEmpresa").value.trim() : "" };
   const m = $("#nMsg"); m.className = "msg"; m.textContent = "Cadastrando…"; $("#nBtn").disabled = true;
   try {
-    await chamar(body);
-    m.className = "msg ok"; m.textContent = `Cadastrado: ${body.nome} (${body.email}) · senha provisória: ${body.senha}`;
+    const r = await chamar(body);
+    if (r?.id) guardarSenha(r.id, body.senha);
+    m.className = "msg ok"; m.textContent = `Cadastrado: ${body.nome} (${body.email}) · senha provisória: ${body.senha} (fica à mostra na lista abaixo)`;
     $("#fNovo").reset(); $("#nEmpBox").hidden = true; carregar();
   } catch (x) { m.className = "msg er"; m.textContent = "Não foi possível cadastrar: " + x.message; }
   finally { $("#nBtn").disabled = false; }
@@ -188,5 +212,7 @@ $("#fNovo").addEventListener("submit", async (e) => {
 
 iniciar();
 </script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+
 </body>
 </html>

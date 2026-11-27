@@ -32,6 +32,12 @@ textarea{min-height:70px;resize:vertical}
 .grp>summary::-webkit-details-marker{display:none}
 .grp>summary .cnt{margin-left:auto;font-size:12px;font-weight:500;color:var(--mut);white-space:nowrap}
 .grp>summary .cnt.done{color:var(--c)}
+.res{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.res div{border:1px solid #dddde0;border-radius:8px;padding:8px 4px;text-align:center;background:#fff}
+.res b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.res span{font-size:11px;color:var(--mut)}
+.res div.pct{background:#1d1d1f;border-color:#1d1d1f}.res div.pct b{color:#fff}.res div.pct span{color:#c8c8cc}
+@media (max-width:480px){.res{grid-template-columns:repeat(4,1fr)}.res div.pct{grid-column:1/-1}}
 .grp .tools{padding:0 14px 8px;display:flex;justify-content:flex-end}
 .q{border-top:1px solid var(--line);padding:12px 14px}
 .q .t{display:flex;gap:8px}.q .n{color:var(--mut);font-size:13px;min-width:30px}
@@ -86,14 +92,15 @@ main{padding-bottom:40px}
 .lbox{background:#fff;border-radius:12px;padding:22px 20px;width:100%;max-width:380px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
 .lbox h2{font-size:17px;margin:10px 0 14px}.lbox .btn{width:100%;margin-top:4px}
 .faixateste{background:#ffd60a;color:#1d1d1f;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
-.home{color:#fff;text-decoration:none;font-size:24px;line-height:1;padding:0 2px 3px 0}
+.home{color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:44px;height:36px;padding:0 10px 0 6px;border:1px solid rgba(255,255,255,.45);border-radius:18px;font-size:15px;font-weight:600;line-height:1;flex:0 0 auto}.home::before{content:"‹";font-size:28px;font-weight:400;margin-top:-3px}.home:active{background:rgba(255,255,255,.15)}
 .usr{font:inherit;font-size:12px;background:transparent;color:#ddd;border:1px solid #555;border-radius:14px;padding:3px 10px;cursor:pointer;white-space:nowrap}
 .sync{display:block;font-size:13px;margin:-2px 0 8px}.sync.ok{color:var(--c)}.sync.pend{color:var(--nc);font-weight:600}
+@media (max-width:560px){header.top .logo{display:none}header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}header.top .saved{font-size:11px;max-width:84px;white-space:normal;line-height:1.2}}
 </style>
 </head>
 <body>
 <div class="topbar">
-<header class="top"><a class="home" href="index.html" title="Início">‹</a><span class="logo">JGP</span><h1>LV SST · <span id="hdrModelo"></span></h1><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><a class="home" href="index.html" title="Início">Início</a><span class="logo">JGP</span><h1>LV SST · <span id="hdrModelo"></span></h1><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
 <div class="faixateste" id="faixaTeste" hidden>MODO TESTE · não conta na numeração · apague depois no Painel</div>
 <div class="acts">
   <div class="st"><b id="stResp">0/0</b> respondidas · Conformidade <b id="stPct">—</b></div>
@@ -132,11 +139,22 @@ main{padding-bottom:40px}
     <label class="f">Inspetor <span class="req">*</span><input id="h_inspetor" autocomplete="name"></label>
     <div class="gps"><button class="btn sec sm" id="btnGps" type="button">📍 Capturar GPS</button><span id="gpsTxt">Sem coordenada</span></div>
   </section>
+  <section class="card" id="resCard">
+    <h2>Resultado da inspeção <small style="text-transform:none;letter-spacing:0;font-weight:400" id="resItens"></small></h2>
+    <div class="res">
+      <div><b id="rC">0</b><span>C · Conforme</span></div>
+      <div><b id="rCI">0</b><span>CI · Correção imediata</span></div>
+      <div><b id="rNC">0</b><span>NC · Não conforme</span></div>
+      <div><b id="rNA">0</b><span>NA · Não aplicável</span></div>
+      <div class="pct"><b id="rPct">—</b><span>Conformidade</span></div>
+    </div>
+    <p class="hint" style="margin:8px 0 0">Todas as perguntas começam como NA: marque só o que se aplica. Conformidade = (C + 0,5 × CI) ÷ (C + CI + NC) × 100; itens NA não entram no cálculo.</p>
+  </section>
   <div id="grupos"></div>
   <section class="card" id="obsCard">
     <h2>Observações gerais</h2>
     <textarea id="h_obs" placeholder="Opcional"></textarea>
-    <p class="hint">Tudo o que você preenche fica salvo neste aparelho na hora. Para continuar em outro celular ou mandar para alguém, use “Salvar rascunho” › “Salvar cópia em arquivo”: o arquivo é a própria LV com o preenchimento e as fotos, e basta abri-lo.</p>
+    <p class="hint">Tudo o que você preenche fica salvo neste aparelho na hora e aparece na tela inicial em “Meus rascunhos de LV” (só para você). Rascunhos são eliminados automaticamente 3 dias depois da última alteração. Para continuar em outro celular ou mandar para alguém, use “Salvar rascunho” › “Salvar cópia em arquivo”: o arquivo é a própria LV com o preenchimento e as fotos, e basta abri-lo.</p>
     <div class="row-btns">
       <button class="btn sec sm" id="btnLimpar" type="button">Excluir esta LV</button>
     </div>
@@ -634,10 +652,53 @@ function novoEstado(){
   return {
     id: "lv-" + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
     h: { projeto: "", executora: "", atividade: "", atividade_outra: "", ponto: "", ponto_outro: "", km: "", resp: "", data: hojeISO(), hora: agoraHM(), inspetor: ls.get("lvsst_inspetor") || "", lat: null, lon: null, obs: "" },
-    r: {}
+    dono: (ls.get("lvsst_perfil") || {}).id || null,   // rascunho visível só para quem começou
+    // todas as perguntas já começam como NA; o inspetor muda só o que se aplica
+    r: Object.fromEntries(MODEL.grupos.flatMap(([, qs], gi) => qs.map((_, qi) => [(gi + 1) + "." + (qi + 1), { v: "NA" }])))
   };
 }
 let S = ls.get(STORE_KEY) || novoEstado();
+// "Aplicar nova LV" na tela inicial (lv.html?nova=1): abre direto uma LV nova
+let FOTOS_A_APAGAR = [], AVISO_NOVA = "";
+// rascunhos são eliminados 3 dias depois da última alteração
+{
+  const velho = (st) => st?.alterado && Date.parse(st.alterado) < Date.now() - 3 * 864e5;
+  const d = ls.get(DRAFTS_KEY) || [];
+  const fica = d.filter((st) => !velho(st));
+  d.filter(velho).forEach((st) => FOTOS_A_APAGAR.push(...fotosDe(st)));
+  if (fica.length !== d.length) ls.set(DRAFTS_KEY, fica);
+  if (!S.final && velho(S) && !vazio(S)) { FOTOS_A_APAGAR.push(...fotosDe(S)); S = novoEstado(); ls.set(STORE_KEY, S); }
+}
+// "Continuar" um rascunho na tela inicial (lv.html?rascunho=<id>)
+{
+  const q = new URLSearchParams(location.search), rid = q.get("rascunho");
+  if (rid) {
+    history.replaceState(null, "", location.pathname);
+    const alvo = (ls.get(DRAFTS_KEY) || []).find((x) => x.id === rid);
+    if (alvo && rid !== S.id) {
+      if (S.final && !S.editando && !S.final.sync?.ok) AVISO_NOVA = "A LV concluída que está no aparelho ainda não foi enviada ao banco. Ela continua na tela até ser enviada; depois disso, abra o rascunho de novo pela tela inicial.";
+      else {
+        if (S.final && !S.editando) FOTOS_A_APAGAR.push(...fotosDe(S));
+        const d = (ls.get(DRAFTS_KEY) || []).filter((x) => x.id !== rid && x.id !== S.id);
+        if (!S.final && !vazio(S)) d.push(S);
+        ls.set(DRAFTS_KEY, d); S = alvo; ls.set(STORE_KEY, S);
+      }
+    }
+  }
+}
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("nova") === "1" && !q.get("editar")) {
+    history.replaceState(null, "", location.pathname);
+    if (S.final && !S.editando) {
+      if (S.final.sync?.ok) { FOTOS_A_APAGAR = fotosDe(S); S = novoEstado(); ls.set(STORE_KEY, S); }
+      else AVISO_NOVA = "A LV anterior foi concluída mas ainda não foi enviada ao banco. Ela aparece abaixo e será enviada assim que houver internet; depois disso, toque em “Nova LV”.";
+    } else {
+      if (!vazio(S)) { const d = (ls.get(DRAFTS_KEY) || []).filter((x) => x.id !== S.id); d.push(S); ls.set(DRAFTS_KEY, d); AVISO_NOVA = "A LV que estava em andamento foi guardada em “Meus rascunhos”, na tela inicial (eliminada em 3 dias se não for retomada)."; }
+      S = novoEstado(); ls.set(STORE_KEY, S);
+    }
+  }
+}
 function salvar(){
   // Grava na hora: o celular pode fechar a página a qualquer momento.
   if (S.final && !S.editando) return;
@@ -674,7 +735,7 @@ function faltando(k){
   if (r.v === "CI") {
     if (!r.desc?.trim()) f.push("descrição");
     if (!r.acoes?.trim()) f.push("ações corretivas");
-    if (!r.fotos?.length) f.push("foto do desvio");
+    if (!r.fotos?.length) f.push("foto da OBS");
     if (!r.fotos2?.length) f.push("foto da correção");
   }
   return f;
@@ -761,7 +822,6 @@ function montarGrupos(){
   wrap.innerHTML = MODEL.grupos.map(([g, qs], gi) => `
     <details class="grp" data-g="${gi}">
       <summary><span>${gi+1}. ${esc(g)}</span><span class="cnt" id="cnt${gi}"></span></summary>
-      <div class="tools"><button class="btn sec sm" type="button" data-na="${gi}">Marcar restantes como NA</button></div>
       ${qs.map((t, qi) => { const k = (gi+1)+"."+(qi+1); return `
         <div class="q" id="q${k.replace(".","_")}">
           <div class="t"><span class="n">${k}</span><span>${esc(t)}</span></div>
@@ -817,9 +877,9 @@ function detNC(k, r){
 function detCI(k, r){
   return `<div class="det ci">
     <div class="miss"></div>
-    ${campoTxt(k,"desc","Descrição do desvio",true,r.desc,true)}
+    ${campoTxt(k,"desc","Descrição da OBS",true,r.desc,true)}
     ${campoTxt(k,"acoes","Ações corretivas adotadas",true,r.acoes,true)}
-    ${blocoFotos(k,"fotos","Foto do desvio",true)}
+    ${blocoFotos(k,"fotos","Foto da OBS",true)}
     ${blocoFotos(k,"fotos2","Foto da correção",true)}
   </div>`;
 }
@@ -887,6 +947,8 @@ function atualizarBarra(){
   const c = contagens(); const n = c.C + c.NC + c.NA + c.CI;
   $("#stResp").textContent = `${n}/${ITENS.length}`;
   $("#stPct").textContent = fmtPct(conformidade(c));
+  $("#rC").textContent = c.C; $("#rCI").textContent = c.CI; $("#rNC").textContent = c.NC; $("#rNA").textContent = c.NA;
+  $("#rPct").textContent = fmtPct(conformidade(c)); $("#resItens").textContent = `${ITENS.length} itens`;
 }
 
 /* ---------- finalizar ---------- */
@@ -1017,7 +1079,8 @@ async function novaLV(){
 
 /* ---------- rascunhos ---------- */
 function rascunhos(){ return ls.get(DRAFTS_KEY) || []; }
-function vazio(st){ return !st || (!Object.values(st.r || {}).some((r) => r.v) && !st.h.obs?.trim() && !st.h.atividade && !st.h.ponto && !st.h.km && !st.h.resp); }
+// vazia = nada além do padrão (todas NA, sem textos nem fotos)
+function vazio(st){ return !st || (!Object.values(st.r || {}).some((r) => (r.v && r.v !== "NA") || r.desc?.trim() || r.sug?.trim() || r.fotos?.length || r.fotos2?.length) && !st.h.obs?.trim() && !st.h.atividade && !st.h.ponto && !st.h.km && !st.h.resp); }
 function fotosDe(st){ return Object.values(st.r || {}).flatMap((r) => [...(r.fotos || []), ...(r.fotos2 || [])]); }
 function resumo(st){
   const n = Object.values(st.r || {}).filter((r) => r.v).length;
@@ -1035,6 +1098,7 @@ async function descartarAtualConcluida(){
   if (S.final && !S.editando) for (const id of fotosDe(S)) await fotoDel(id);
 }
 function montarRascunhos(){
+  $("#rasc").hidden = true; return;   // a lista agora fica na tela inicial (“Meus rascunhos”)
   const d = rascunhos(); const box = $("#rasc");
   box.hidden = !d.length; if (!d.length) { box.innerHTML = ""; return; }
   box.innerHTML = `<h2>Rascunhos salvos (${d.length})</h2><div class="rlist">${d.slice().reverse().map((st) => { const r = resumo(st); return `
@@ -1063,9 +1127,10 @@ function abrirRascunho(){
   salvar();
   const sh = $("#sheet");
   sh.innerHTML = `<h3>Rascunho salvo</h3>
-    <p>Salvo às ${agoraHM()} neste aparelho. Pode fechar a página: ao abrir este mesmo arquivo de novo, a LV volta como está.</p>
+    <p>Salvo às ${agoraHM()} neste aparelho. Ele aparece na tela inicial, em “Meus rascunhos de LV”, visível só para você. <b>Rascunhos são eliminados automaticamente 3 dias depois da última alteração.</b></p>
     <div class="actions">
-      <button class="btn" id="rCont" type="button">Continuar preenchendo</button>
+      <a class="btn" id="rInicio" href="index.html">Voltar à tela inicial</a>
+      <button class="btn sec" id="rCont" type="button">Continuar preenchendo</button>
       <button class="btn sec" id="rOutra" type="button">Guardar e começar outra LV</button>
       <button class="btn sec" id="rExp" type="button">Salvar cópia em arquivo (para outro celular)</button>
     </div>
@@ -1195,6 +1260,12 @@ function aplicarPerfil(){
   if (PERFIL?.papel === "executora" || PERFIL?.papel === "consulta") { location.replace("index.html"); return; }
   $("#login").hidden = true;
   const b = $("#btnUser"); b.hidden = false; b.textContent = (PERFIL.nome || PERFIL.email).split(" ")[0] + " ▾";
+  // rascunho de outro usuário neste aparelho: guarda para o dono e começa uma LV nova
+  if (!S.final && S.dono && S.dono !== PERFIL.id) {
+    if (!vazio(S)) { const d = rascunhos().filter((x) => x.id !== S.id); d.push(S); ls.set(DRAFTS_KEY, d); }
+    S = novoEstado(); S.dono = PERFIL.id; ls.set(STORE_KEY, S); location.reload(); return;
+  }
+  if (!S.final && !S.dono) { S.dono = PERFIL.id; ls.set(STORE_KEY, S); }
   // o inspetor da LV é sempre o usuário que entrou
   const el = $("#h_inspetor"); el.readOnly = true;
   if (!S.final && PERFIL.nome && S.h.inspetor !== PERFIL.nome) { S.h.inspetor = PERFIL.nome; el.value = PERFIL.nome; salvar(); }
@@ -1396,6 +1467,20 @@ async function gerarPDF(codigo){
     });
     y += hmax + 2; pdf.setDrawColor(225,225,228); pdf.setLineWidth(0.2); pdf.line(M, y - 1.5, W - M, y - 1.5); y += 2.5;
   }
+  // Resultado da inspeção (logo após o cabeçalho)
+  garante(32);
+  pdf.setDrawColor(29,29,31); pdf.setLineWidth(0.5); pdf.line(M, y, W - M, y); y += 5;
+  font(10.5, "bold"); pdf.text("Resultado da inspeção", M, y); font(8, "normal", [140,140,145]); pdf.text(`${ITENS.length} itens`, M + 44, y); y += 3;
+  const bw = (CW - 4*3) / 5;
+  [[c.C,"C · Conforme"],[c.CI,"CI · Correção imediata"],[c.NC,"NC · Não conforme"],[c.NA,"NA · Não aplicável"],[fmtPct(conformidade(c)),"Conformidade"]].forEach(([v, t], i) => {
+    const x = M + i*(bw + 3); const dark = i === 4;
+    if (dark) { pdf.setFillColor(29,29,31); pdf.rect(x, y, bw, 15, "F"); } else { pdf.setDrawColor(221,221,224); pdf.setLineWidth(0.25); pdf.rect(x, y, bw, 15); }
+    font(14, "bold", dark ? [255,255,255] : [29,29,31]); pdf.text(String(v), x + bw/2, y + 7.5, { align: "center" });
+    font(6.5, "normal", dark ? [200,200,200] : [110,110,115]); pdf.text(t, x + bw/2, y + 12, { align: "center" });
+  });
+  y += 19;
+  font(7, "normal", [140,140,145]); pdf.text("Conformidade = (C + 0,5 × CI) ÷ (C + CI + NC) × 100. CI vale meio ponto; itens NA não entram no cálculo.", M, y); y += 5;
+  y += 2;
   // legenda
   const pill = (v, x, yy) => {
     const cor = { C:[[227,244,230],[27,110,45]], NC:[[198,40,40],[255,255,255]], NA:[[236,236,238],[110,110,115]], CI:[[255,241,204],[138,90,0]] }[v];
@@ -1476,23 +1561,7 @@ async function gerarPDF(codigo){
     y += 4;
   }
 
-  // Resultado (mantém resultado e assinaturas na mesma página)
-  garante(62 + (S.h.obs?.trim() ? 12 : 0));
-  pdf.setDrawColor(29,29,31); pdf.setLineWidth(0.5); pdf.line(M, y, W - M, y); y += 5;
-  font(10.5, "bold"); pdf.text("Resultado da inspeção", M, y); font(8, "normal", [140,140,145]); pdf.text(`${ITENS.length} itens`, M + 44, y); y += 3;
-  const bw = (CW - 4*3) / 5;
-  [[c.C,"C · Conforme"],[c.CI,"CI · Correção imediata"],[c.NC,"NC · Não conforme"],[c.NA,"NA · Não aplicável"],[fmtPct(conformidade(c)),"Conformidade"]].forEach(([v, t], i) => {
-    const x = M + i*(bw + 3); const dark = i === 4;
-    if (dark) { pdf.setFillColor(29,29,31); pdf.rect(x, y, bw, 15, "F"); } else { pdf.setDrawColor(221,221,224); pdf.setLineWidth(0.25); pdf.rect(x, y, bw, 15); }
-    font(14, "bold", dark ? [255,255,255] : [29,29,31]); pdf.text(String(v), x + bw/2, y + 7.5, { align: "center" });
-    font(6.5, "normal", dark ? [200,200,200] : [110,110,115]); pdf.text(t, x + bw/2, y + 12, { align: "center" });
-  });
-  y += 19;
-  font(7, "normal", [140,140,145]); pdf.text("Conformidade = (C + 0,5 × CI) ÷ (C + CI + NC) × 100. CI vale meio ponto; itens NA não entram no cálculo.", M, y); y += 5;
-  if (S.h.obs?.trim()) { const l = linhas("Observações gerais: " + S.h.obs, CW, 8.5); garante(l.length * LH(8.5) + 4); font(8.5); pdf.text(l, M, y + 2); y += l.length * LH(8.5) + 4; }
-  garante(16); y += 10;
-  pdf.setDrawColor(150,150,155); pdf.setLineWidth(0.25); pdf.line(M, y, M + 80, y); pdf.line(W - M - 80, y, W - M, y);
-  font(8, "normal", [85,85,90]); pdf.text(`Inspetor: ${S.h.inspetor} (JGP)`, M, y + 4); pdf.text("Ciente: Encarregado / Executora", W - M - 80, y + 4);
+  if (S.h.obs?.trim()) { garante(10); y += 2; const l = linhas("Observações gerais: " + S.h.obs, CW, 8.5); garante(l.length * LH(8.5) + 4); font(8.5); pdf.text(l, M, y + 2); y += l.length * LH(8.5) + 4; }
 
   const tot = pdf.getNumberOfPages();
   for (let p = 1; p <= tot; p++) { pdf.setPage(p);
@@ -1511,6 +1580,8 @@ $("#btnImportar").addEventListener("click", () => $("#fImport").click());
 $("#fImport").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importarRascunho(f); });
 montarRascunhos();
 aplicarTrava();
+if (FOTOS_A_APAGAR.length) setTimeout(() => FOTOS_A_APAGAR.forEach((id) => fotoDel(id).catch(() => {})), 500);
+if (AVISO_NOVA) setTimeout(() => alert(AVISO_NOVA), 300);
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").classList.remove("open"); });
 $("#btnLimpar").addEventListener("click", async () => {
   if (!confirm("Excluir esta LV e todo o preenchimento, inclusive as fotos? Os outros rascunhos salvos não são afetados.")) return;
@@ -1531,5 +1602,7 @@ if (!(S.final && !S.editando)) $("#saved").textContent = S.final ? "reaberta: " 
 if (MODO_TESTE) $("#faixaTeste").hidden = false;
 iniciarLogin();
 </script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+
 </body>
 </html>
