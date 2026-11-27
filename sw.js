@@ -2,7 +2,7 @@
 // Páginas: busca primeiro na internet (para receber atualizações); sem sinal, usa a cópia guardada.
 // Biblioteca do banco (CDN): usa a cópia guardada e atualiza em segundo plano.
 // Os dados do banco (Supabase) nunca passam por aqui.
-const CACHE = "lvsst-v3";
+const CACHE = "lvsst-v5";
 const PAGINAS = ["./", "index.html", "lv.html", "avulso.html", "usuarios.html"];
 const CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 

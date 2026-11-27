@@ -11,7 +11,8 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 header.top{position:sticky;top:0;z-index:10;background:var(--ink);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}
 .home{color:#fff;text-decoration:none;font-size:24px;line-height:1;padding:0 2px 3px 0}
-.logo{background:#fff;color:#000;font-weight:800;padding:2px 6px;font-size:13px}
+.logo{display:inline-block;flex:none;width:34px;height:31px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 330' role='img' aria-label='JGP'><rect width='360' height='330' fill='%23000'/><path fill='%23fff' d='M72.8 289.3Q66.9 289.3 61.5 287.9Q56.1 286.4 51.1 283Q46 279.7 43 273.1Q40 266.6 40 257.5V247.1H61.6V257.2Q61.6 264.4 64.3 267.6Q67.1 270.9 73.3 270.9Q78.9 270.9 81.9 267.7Q84.9 264.5 84.9 258.6V181H106.5V258.6Q106.5 273.3 97.8 281.3Q89 289.3 72.8 289.3ZM199.9 214.3Q194.1 197.4 174.8 197.4Q161.1 197.4 153.3 207.1Q145.4 216.7 145.4 233.7Q145.4 249.8 153.9 260.2Q162.3 270.6 175.4 270.6Q177.4 270.6 180.1 270.1Q182.7 269.6 186.5 268.1Q190.2 266.6 193.4 264.1Q196.6 261.7 199 257.3Q201.5 252.9 202 247.3H178.1V229.3H220.2V286H207.2L204.6 272.2Q198.6 281 191.1 285Q183.6 289 172.9 289Q151.6 289 137.7 273.5Q123.8 257.9 123.8 234Q123.8 209.5 137.9 194.3Q152.1 179 174.7 179Q193.7 179 205.9 188.5Q218.2 198 220.2 214.3ZM263.4 248.6V286H241.8V181H288.2Q304.6 181 313.3 189.4Q322 197.7 322 213.6Q322 229.5 313.4 239Q304.7 248.6 290.3 248.6ZM263.4 230.6H283.5Q300.4 230.6 300.4 214.9Q300.4 206.8 296.3 202.9Q292.2 199 283.5 199H263.4Z'/></svg>") center/100% 100% no-repeat;font-size:0;color:transparent;overflow:hidden;vertical-align:middle;box-shadow:0 0 0 1px rgba(255,255,255,.9)}
+.rev{flex:none;font-size:11px;font-weight:600;color:#d0d0d4;border:1px solid #6b6b70;border-radius:999px;padding:1px 8px;white-space:nowrap}
 header.top h1{font-size:15px;margin:0;font-weight:600;flex:1}
 .usr{font:inherit;font-size:12px;background:transparent;color:#ddd;border:1px solid #555;border-radius:14px;padding:3px 10px;cursor:pointer;white-space:nowrap}
 main{max-width:1100px;margin:0 auto;padding:12px 16px 40px}
@@ -188,7 +189,7 @@ html,body{background:#e8e9ee}
 </style>
 </head>
 <body>
-<header class="top"><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><button class="hbtn" id="btnAdm" type="button" title="Administração" hidden>⚙ Admin</button><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><span class="rev" title="Revisão do app">Rev. 5</span><button class="hbtn" id="btnAdm" type="button" title="Administração" hidden>⚙ Admin</button><button class="usr" id="btnUser" type="button" hidden></button></header>
 <div class="simfaixa" id="simFaixa" hidden></div>
 <div class="menuusr" id="menuUsr" hidden>
   <div class="who" id="muWho"></div>

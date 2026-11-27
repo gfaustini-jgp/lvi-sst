@@ -111,6 +111,13 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
 - **Desvio avulso depois de finalizado**: continua editável no aparelho. Qualquer alteração fica marcada como **"⚠ Alterações ainda não enviadas"** até você tocar em *Finalizar* de novo (gera o PDF e envia) ou em *Enviar ao banco*. Pode ser finalizado sem apontamentos, e aí o PDF registra que nenhum desvio foi identificado.
 - **Tela de início**: avisa se há LV ou inspeção avulsa concluída neste aparelho que ainda não foi enviada ao banco.
 
+## Novidades da v5
+
+- **Km sem o “+”:** o inspetor digita só os números e o campo coloca o “+” sozinho antes dos 3 últimos dígitos (10600 → 010+600). O teclado do celular abre só com números.
+- **Foto da galeria ou do computador:** nas perguntas da LV e nos apontamentos da OBS avulsa há duas opções: “Câmera” (tira a foto na hora) e “Galeria / arquivo” (escolhe uma ou várias fotos já salvas no celular ou no computador).
+- **Revisão no topo:** o cabeçalho de todas as telas mostra a revisão do app (“Rev. 5”).
+- **Novo logo JGP:** redesenhado em vetor (fica nítido em qualquer tela e no PDF), no lugar do “JGP” em texto.
+
 ## Novidades da v4
 
 - **Encarregado / Responsável:** virou uma lista de seleção com todos os nomes cadastrados em ⚙ Admin → Listas do formulário, mais a opção “Outro (digitar o nome)”. Antes, o campo só mostrava o nome que combinava com o texto já preenchido. Vale para a LV e para a OBS avulsa.
