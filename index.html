@@ -171,6 +171,20 @@ textarea{width:100%;font:inherit;font-size:15px;border:1px solid #cfcfd4;border-
 .lsi .ico{flex:0 0 auto;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--nc);font-size:15px;cursor:pointer;padding:0}.lsi small{color:var(--mut);font-size:12px}.lsi.off span{color:var(--mut);text-decoration:line-through}
 .faixateste{background:#ffd60a;color:#1d1d1f;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
 .hist{border-left:0 !important;padding-left:0 !important;display:flex;flex-direction:column;gap:8px}
+
+/* v4 · blocos do painel mais destacados */
+html,body{background:#e8e9ee}
+.card,.kpi,.caixa{border:1px solid #d6d7dd;box-shadow:0 2px 6px rgba(20,20,40,.08)}
+.card{border-radius:12px;padding:14px 16px}
+.gt{font-size:14px;font-weight:700;padding-left:9px;border-left:4px solid var(--bar);line-height:1.25}
+.gsub{padding-left:13px}
+.kpi{border-top:4px solid var(--bar)}
+.caixa{border-radius:12px}
+.caixa .cab{background:#f0f1f4;border-bottom:1px solid #d6d7dd}
+.caixa .cab h2{font-size:16px;padding-left:9px;border-left:4px solid var(--ink)}
+.grupo{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#55565c;margin:22px 0 10px}
+.grupo::after{content:"";flex:1;height:1px;background:#c9cad1}
+.graficos,.mapas{gap:14px}
 </style>
 </head>
 <body>
@@ -211,17 +225,21 @@ textarea{width:100%;font:inherit;font-size:15px;border:1px solid #cfcfd4;border-
   </section>
 
   <!-- indicadores -->
+  <p class="grupo">Indicadores</p>
   <section class="kpis" id="kpis"></section>
+  <p class="grupo">Gráficos</p>
   <section class="graficos">
     <div class="card"><p class="gt">OBS em aberto por criticidade</p><p class="gsub">A partir de dezembro/2026 (as OBS da versão antiga não têm criticidade)</p><div id="gCrit"></div></div>
     <div class="card"><p class="gt">OBS por tema</p><p class="gsub">Todas as registradas no período, inclusive as da versão antiga</p><div class="leg"><span><i style="background:var(--bar)"></i>Em aberto</span><span><i style="background:#b9bcc4"></i>Encerradas / versão antiga</span></div><div id="gGrupo"></div></div>
     <div class="card"><p class="gt">OBS por local</p><p class="gsub">Todas as registradas no período · 10 locais com mais OBS</p><div id="gLocal"></div></div>
     <div class="card"><p class="gt">OBS por frente / atividade</p><p class="gsub">Todas as registradas no período · 8 com mais OBS</p><div id="gAtiv"></div></div>
   </section>
+  <p class="grupo">Mapas de calor</p>
   <section class="mapas">
     <div class="card"><p class="gt">Mapa de calor · últimas 2 semanas</p><p class="gsub" id="hm14sub"></p><div class="hm" id="hm14"></div><div class="escala">menos <i style="background:#cce3fd"></i><i style="background:#9dc8f7"></i><i style="background:#6aabf1"></i><i style="background:#338ced"></i><i style="background:#2370cd"></i><i style="background:#1757ac"></i><i style="background:#0e3d7e"></i> mais</div></div>
     <div class="card"><p class="gt">Mapa de calor · todo o histórico, por semana</p><p class="gsub">Todas as observações desde a primeira inspeção · só as semanas com inspeção (semana começando na segunda-feira)</p><div class="hm" id="hmTudo"></div><div class="escala">menos <i style="background:#cce3fd"></i><i style="background:#9dc8f7"></i><i style="background:#6aabf1"></i><i style="background:#338ced"></i><i style="background:#2370cd"></i><i style="background:#1757ac"></i><i style="background:#0e3d7e"></i> mais · role para o lado para ver as semanas anteriores</div></div>
   </section>
+  <p class="grupo">Recorrência</p>
   <section class="card rec" id="secRec">
     <p class="gt">Análise de recorrência</p>
     <p class="gsub">Todo o histórico, respeitando os filtros de projeto, executora, local, inspetor e origem. Recorrente = a mesma pergunta da LV com OBS em mais de uma inspeção.</p>
@@ -231,6 +249,7 @@ textarea{width:100%;font:inherit;font-size:15px;border:1px solid #cfcfd4;border-
   </section>
 
   <!-- caixa 1: inspeções -->
+  <p class="grupo">Inspeções e OBS</p>
   <section class="caixa">
     <div class="cab"><h2>Inspeções <small id="totInsp"></small></h2><button class="btn sec sm" type="button" id="csvInsp">CSV</button></div>
     <div class="rascbox" id="rascLV" hidden></div>
@@ -549,6 +568,11 @@ async function montarRascunhosHome(){
         <button class="ico" type="button" data-rdel="${tipo}|${esc(st.id)}" title="Excluir rascunho" aria-label="Excluir rascunho">🗑</button></div>`).join("")}`;
   }
 }
+// atualiza a lista sempre que a tela inicial volta a aparecer (botão voltar, troca de aba, outra janela)
+addEventListener("pageshow", (e) => { if (e.persisted && PERFIL) { montarRascunhosHome(); carregar?.(); } });
+addEventListener("focus", () => { if (PERFIL) montarRascunhosHome(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && PERFIL) montarRascunhosHome(); });
+addEventListener("storage", (e) => { if (PERFIL && /^(lvsst_estado|lvsst_rascunhos|lvaberta_estado|lvaberta_rascunhos)/.test(e.key || "")) montarRascunhosHome(); });
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-rdel]"); if (!b) return;
   const [tipo, id] = b.dataset.rdel.split("|"); const k = RASC[tipo];
@@ -755,7 +779,20 @@ function mapaCalor(alvo, lista, colunas, chaveCol, rotCol, fds, nInsp){
     ${nInsp ? `<tr><th class="r" style="color:var(--mut)">Inspeções</th>${colunas.map((c) => `<td style="background:none;color:var(--mut)">${nInsp.get(c) || 0}</td>`).join("")}<td class="t" style="color:var(--mut)">${colunas.reduce((a, c) => a + (nInsp.get(c) || 0), 0)}</td></tr>` : ""}
     </tbody></table>`;
 }
-const chaveRec = (x) => x.pergunta ? (x.importada ? "A|" : "N|") + x.pergunta.trim().toLowerCase().replace(/\s+/g, " ") : "T|" + TEMA(x);
+const PERG_ALIAS = {
+  "os trabalhadores estão capacitados, autorizados e recebem supervisão adequada para as atividades que executam? ex.: operadores, motoristas, trabalhadores em altura, operadores de motosserra etc.":
+  "os trabalhadores estão capacitados, autorizados e recebem supervisão adequada para as atividades que executam? ex.: operadores de máquinas e equipamentos, motoristas, trabalhadores em altura, eletricistas e sinaleiros.",
+  "as instalações, cabos e extensões estão em condições seguras e protegidos por dispositivo dr?":
+  "as instalações elétricas provisórias, incluindo geradores, cabos e extensões, estão em condições seguras e possuem dispositivos de proteção adequados, incluindo dr quando aplicável?",
+  "a manobra de ré e a descarga de caminhões (inclusive junto à vibroacabadora) são orientadas por sinaleiro, sem pessoas na zona de manobra?":
+  "as manobras de ré e as operações de carga e descarga de veículos e equipamentos são orientadas por sinaleiro, quando necessário, e realizadas sem pessoas na zona de manobra?",
+  "os caminhões próprios estão cadastrados e liberados pela segurança do trabalho, com licenciamento (crlv) vigente?":
+  "os veículos, máquinas e equipamentos, próprios e de terceiros, estão cadastrados e liberados pela segurança do trabalho, com documentação vigente (ex.: crlv), e as restrições apontadas na liberação foram corrigidas no prazo?",
+  "a apr está disponível e válida na frente, contempla os riscos da atividade, é de conhecimento dos trabalhadores e está assinada?":
+  "a apr foi realizada antes do início da atividade, contempla os riscos envolvidos na execução dos trabalhos no dia, foi apresentada aos trabalhadores e está devidamente assinada?"
+};
+const normPerg = (t) => { const k = t.trim().toLowerCase().replace(/\s+/g, " "); return PERG_ALIAS[k] || k; };
+const chaveRec = (x) => x.pergunta ? (x.importada ? "A|" : "N|") + normPerg(x.pergunta) : "T|" + TEMA(x);
 const RE_REINC = /reincid|recorrent|inspe[cç](?:ão|ões|ao|oes) anterior|apontad[oa]s? (?:na|nas|em) (?:auditoria|inspe)|permanec\w* sem (?:altera|atend)/i;
 function analises(){
   const hist = (DADOS.hist || []).filter((x) => visivelSim(x) && filtroComum(x, x.tipo_inspecao));

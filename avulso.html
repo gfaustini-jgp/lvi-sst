@@ -85,7 +85,7 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
 </style>
 </head>
 <body>
-<header class="top"><a class="home" href="index.html" title="Início">Início</a><span class="logo">JGP</span><h1>OBS avulsa · SST</h1><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><a class="home" href="index.html" onclick="try{salvar()}catch(e){}" title="Início">Início</a><span class="logo">JGP</span><h1>OBS avulsa · SST</h1><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
 <div class="faixateste" id="faixaTeste" hidden>MODO TESTE · não conta na numeração · apague depois no Painel</div>
 <main id="app">
   <div class="banner" id="concl" hidden></div>
@@ -105,9 +105,11 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
     </div>
     <div class="row2">
       <label class="f">Km (ex.: 010+600)<input id="h_km" inputmode="decimal" placeholder="000+000"></label>
-      <label class="f">Encarregado / Responsável<input id="h_resp" list="dl_resp"></label>
+      <label class="f">Encarregado / Responsável<select id="h_resp_sel"></select></label>
     </div>
-    <datalist id="dl_resp"></datalist>
+    <div class="row2" id="w_resp_outro" hidden>
+      <label class="f">Qual encarregado / responsável?<input id="h_resp" autocomplete="off"></label>
+    </div>
     <div class="row2">
       <label class="f">Data <span class="req">*</span><input id="h_data" type="date"></label>
       <label class="f">Hora<input id="h_hora" type="time"></label>
@@ -546,7 +548,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 </script>
 <script>
 "use strict";
-const MODEL = {"modelo": "LVI-SET-001", "grupos": [["Fator Pessoal e Comportamental", ["Os trabalhadores adotam posicionamento seguro, fora do raio de ação e dos pontos cegos das máquinas e, na pista, de frente para o tráfego?", "Questionados, os trabalhadores sabem apontar os riscos presentes em seu entorno (máquinas, tráfego, desníveis, condições inseguras)?", "Os trabalhadores respeitam os isolamentos, sinalizações e limites das áreas de risco?", "Os trabalhadores seguem as orientações de segurança da APR e adotam práticas seguras durante a execução das atividades?", "Os trabalhadores conhecem e exercem o direito de recusa quando identificam risco grave e iminente?", "Os trabalhadores, inclusive motoristas de terceiros, portam crachá válido?", "Outros?"]], ["Planejamento e Gestão de Segurança", ["A APR está disponível e válida na frente, contempla os riscos da atividade, é de conhecimento dos trabalhadores e está assinada?", "Os trabalhadores estão capacitados, autorizados e recebem supervisão adequada para as atividades que executam? Ex.: Operadores, motoristas, trabalhadores em altura, operadores de motosserra etc.", "Outros?"]], ["Sinalização Viária", ["O projeto de sinalização (ou projeto-tipo aplicável) está disponível na frente e a sinalização implantada o atende?", "Os dispositivos de sinalização estão íntegros e posicionados, com inspeção registrada (inclusive após a chuva e nos fins de semana)?", "Há caminhos seguros e sinalizados para os trabalhadores?", "Os desníveis laterais e os degraus na pista estão isolados e sinalizados com placas de advertência?", "Nas frentes com horário estendido, a sinalização luminosa noturna está instalada e em funcionamento?", "O homem-bandeira/sinaleiro permanece fora da faixa de rolamento e dispõe de rádio para o sistema \"Pare e Siga\"?", "As travessias de máquinas na pista são realizadas sob orientação de sinaleiro, em local com visibilidade adequada?", "As travessias de pedestres e ciclistas da comunidade estão delimitadas (largura mínima de 1,2 m) e sinalizadas?", "Os acessos às propriedades lindeiras estão sinalizados e desobstruídos?", "As entradas e saídas de veículos das frentes estão sinalizadas e livres de lama ou material solto?", "Outros?"]], ["Sinalização frente de trabalho", ["A sinalização de segurança no ambiente de trabalho está adequada e conservada?", "Outros?"]], ["EPI e EPC", ["Os EPIs estão disponíveis em quantidade adequada, incluindo reposição quando necessária?", "Os EPIs são compatíveis com o risco da tarefa (ex.: luva térmica para massa asfáltica, colete/vestimenta refletiva, respirador com filtro para tintas e solventes)?", "Os trabalhadores utilizam corretamente os EPIs definidos para a atividade, em bom estado?", "Outros?"]], ["Instalações elétricas e utilidades", ["As instalações, cabos e extensões estão em condições seguras e protegidos por dispositivo DR?", "Os serviços elétricos são executados por profissional autorizado (NR-10)?", "Os quadros elétricos estão protegidos e com acesso controlado?", "Outros?"]], ["Infraestrutura", ["A frente dispõe de sanitário, água potável e local para refeição compatíveis com o número de trabalhadores?", "As instalações de apoio estão limpas e conservadas, e dispõem dos materiais necessários para higiene e uso?", "Outros?"]], ["Atividades Críticas", ["No trabalho em altura, há PT emitida e proteção contra quedas instalada (guarda-corpo ou linha de vida/ancoragem)?", "Nos trabalhos a quente, são realizadas as avaliações de risco e adotadas medidas de prevenção e combate a incêndio, incluindo extintor adequado e observador, quando necessário?", "As atividades em espaços confinados possuem PET, vigia, avaliação e monitoramento da atmosfera e medidas de emergência?", "As operações de içamento de cargas contam com planejamento, equipamentos adequados e operadores habilitados e autorizados?", "As escavações com profundidade superior a 1,25 m possuem taludes ou escoramentos, conforme o projeto técnico, com liberação por profissional habilitado e medidas de controle das demais interferências existentes?", "Outros?"]], ["Emergência e primeiros socorros", ["Os trabalhadores conhecem os procedimentos e os meios de acionamento em situações de emergência (contatos de emergência e hospital de referência)?", "Há, à frente, um kit de primeiros socorros, um extintor acessível e uma pessoa treinada para o primeiro atendimento?", "Outros?"]], ["Máquinas e Equipamentos", ["O checklist pré-operacional diário está preenchido para máquinas e veículos, inclusive os de terceiros (fretistas)?", "O alarme sonoro de ré está funcionando em todas as máquinas e veículos (caminhões basculantes, rolos, pás carregadeiras etc.)?", "A manobra de ré e a descarga de caminhões (inclusive junto à vibroacabadora) são orientadas por sinaleiro, sem pessoas na zona de manobra?", "A circulação de máquinas (rolos, minicarregadeira, pá carregadeira) está separada dos trabalhadores a pé, com área de manobra delimitada?", "As máquinas e veículos estão em condições seguras de operação (sem avarias aparentes, vazamentos ou pneus desgastados)?", "As avarias registradas no checklist são corrigidas em prazo compatível com a gravidade?", "Os caminhões próprios estão cadastrados e liberados pela Segurança do Trabalho, com licenciamento (CRLV) vigente?", "Os equipamentos são utilizados conforme sua finalidade, respeitando as distâncias em relação a redes elétricas e outras interferências?", "O abastecimento é realizado de forma segura e com equipamento adequado?", "Outros?"]], ["Produtos Químicos", ["As FDS/FISPQ dos produtos utilizados estão disponíveis nos locais de armazenamento e uso?", "Os produtos químicos estão identificados e armazenados adequadamente na frente de trabalho?", "Os trabalhadores que manipulam produtos químicos e combustíveis estão autorizados e capacitados?", "Outros?"]], ["Gestão de Terceiros", ["Os motoristas (fretistas) e demais terceiros estão cadastrados e autorizados?", "As máquinas e os veículos terceirizados estão cadastrados e autorizados?", "Outros?"]]], "projetos": [{"id": "L1", "nome": "SP-123 · Lote 1"}, {"id": "L2", "nome": "SP-123 · Lote 2"}], "executoras": ["Compec Galasso"], "atividades": ["Pavimentação", "Terraplenagem", "Obras de Arte Especiais", "Supressão vegetal"], "pontos": [{"nome": "Rotatória km 25", "lote": "L1", "lat": -22.866888, "lon": -45.596544}, {"nome": "Canteiro de Obras Lote 1", "lote": "L1", "lat": -22.969044, "lon": -45.642096}, {"nome": "Canteiro de Obras Lote 2", "lote": "L2", "lat": -22.861877, "lon": -45.605585}], "responsaveis": ["Rafael Oliveira (TST)", "Sílvia Pereira"], "gravidade": {"3.5": "Crítica", "3.6": "Crítica", "8.1": "Crítica", "8.3": "Crítica", "8.4": "Crítica", "8.5": "Crítica", "10.3": "Crítica", "10.8": "Crítica", "1.1": "Alta", "1.3": "Alta", "1.4": "Alta", "2.1": "Alta", "2.2": "Alta", "3.2": "Alta", "3.4": "Alta", "3.7": "Alta", "3.8": "Alta", "6.1": "Alta", "6.2": "Alta", "8.2": "Alta", "9.2": "Alta", "10.2": "Alta", "10.4": "Alta", "10.5": "Alta", "1.6": "Baixa", "4.1": "Baixa", "7.2": "Baixa", "11.1": "Baixa", "1.2": "Média", "1.5": "Média", "3.1": "Média", "3.3": "Média", "3.9": "Média", "3.10": "Média", "5.1": "Média", "5.2": "Média", "5.3": "Média", "6.3": "Média", "7.1": "Média", "9.1": "Média", "10.1": "Média", "10.6": "Média", "10.7": "Média", "10.9": "Média", "11.2": "Média", "11.3": "Média", "12.1": "Média", "12.2": "Média"}, "prazo_padrao": {"Crítica": 0, "Alta": 2, "Média": 5, "Baixa": 10}};
+const MODEL = {"modelo": "LVI-SET-002", "grupos": [["Fator Pessoal e Comportamental", ["Os trabalhadores adotam posicionamento seguro, fora do raio de ação e dos pontos cegos das máquinas e, na pista, de frente para o tráfego?", "Questionados, os trabalhadores sabem apontar os riscos presentes em seu entorno (máquinas, tráfego, desníveis, condições inseguras)?", "Os trabalhadores respeitam os isolamentos, sinalizações e limites das áreas de risco?", "Os trabalhadores seguem as orientações de segurança da APR e adotam práticas seguras durante a execução das atividades?", "Os trabalhadores conhecem e exercem o direito de recusa quando identificam risco grave e iminente?", "Os trabalhadores, inclusive motoristas de terceiros, portam crachá válido?", "Outros?"]], ["Planejamento e Gestão de Segurança", ["A APR foi realizada antes do início da atividade, contempla os riscos envolvidos na execução dos trabalhos no dia, foi apresentada aos trabalhadores e está devidamente assinada?", "Os trabalhadores estão capacitados, autorizados e recebem supervisão adequada para as atividades que executam? Ex.: Operadores de máquinas e equipamentos, motoristas, trabalhadores em altura, eletricistas e sinaleiros.", "As atividades são organizadas de forma a garantir o posicionamento seguro dos trabalhadores, mantendo-os afastados de zonas de risco, movimentação de máquinas, veículos e cargas?", "Outros?"]], ["Sinalização Viária", ["O projeto de sinalização (ou projeto-tipo aplicável) está disponível na frente e a sinalização implantada o atende?", "Os dispositivos de sinalização estão íntegros e posicionados, com inspeção registrada (inclusive após a chuva e nos fins de semana)?", "Há caminhos seguros e sinalizados para os trabalhadores?", "Os desníveis laterais e os degraus na pista estão isolados e sinalizados com placas de advertência?", "Nas frentes com horário estendido, a sinalização luminosa noturna está instalada e em funcionamento?", "O homem-bandeira/sinaleiro permanece fora da faixa de rolamento e dispõe de rádio para o sistema \"Pare e Siga\"?", "As travessias de máquinas na pista são realizadas sob orientação de sinaleiro, em local com visibilidade adequada?", "As travessias de pedestres e ciclistas da comunidade estão delimitadas (largura mínima de 1,2 m) e sinalizadas?", "Os acessos às propriedades lindeiras estão sinalizados e desobstruídos?", "As entradas e saídas de veículos das frentes estão sinalizadas e livres de lama ou material solto?", "Outros?"]], ["Sinalização frente de trabalho", ["A sinalização de segurança no ambiente de trabalho está adequada e conservada?", "Outros?"]], ["EPI e EPC", ["Os EPIs estão disponíveis em quantidade adequada, incluindo reposição quando necessária?", "Os EPIs são compatíveis com o risco da tarefa (ex.: luva térmica para massa asfáltica, colete/vestimenta refletiva, respirador com filtro para tintas e solventes)?", "Os trabalhadores utilizam corretamente os EPIs definidos para a atividade, em bom estado?", "Outros?"]], ["Instalações elétricas e utilidades", ["As instalações elétricas provisórias, incluindo geradores, cabos e extensões, estão em condições seguras e possuem dispositivos de proteção adequados, incluindo DR quando aplicável?", "Os serviços elétricos são executados por profissional autorizado (NR-10)?", "Os quadros elétricos estão protegidos e com acesso controlado?", "Outros?"]], ["Infraestrutura", ["A frente dispõe de sanitário, água potável e local para refeição compatíveis com o número de trabalhadores?", "As instalações de apoio estão limpas e conservadas, e dispõem dos materiais necessários para higiene e uso?", "Outros?"]], ["Atividades Críticas", ["No trabalho em altura, há PT emitida e proteção contra quedas instalada (guarda-corpo ou linha de vida/ancoragem)?", "Nos trabalhos a quente, são realizadas as avaliações de risco e adotadas medidas de prevenção e combate a incêndio, incluindo extintor adequado e observador, quando necessário?", "As atividades em espaços confinados possuem PET, vigia, avaliação e monitoramento da atmosfera e medidas de emergência?", "As operações de içamento de cargas contam com planejamento, equipamentos adequados e operadores habilitados e autorizados?", "As escavações com profundidade superior a 1,25 m possuem taludes ou escoramentos, conforme o projeto técnico, com liberação por profissional habilitado e medidas de controle das demais interferências existentes?", "Outros?"]], ["Emergência e primeiros socorros", ["Os trabalhadores conhecem os procedimentos e os meios de acionamento em situações de emergência (contatos de emergência e hospital de referência)?", "Há, à frente, um kit de primeiros socorros, um extintor acessível e uma pessoa treinada para o primeiro atendimento?", "Há kit de emergência ambiental (contenção de vazamentos) compatível com os produtos utilizados, e os trabalhadores conhecem o procedimento de atendimento a emergências ambientais, inclusive os cuidados para não se expor ao produto (ex.: inflamáveis)?", "Outros?"]], ["Máquinas e Equipamentos", ["O checklist pré-operacional diário está preenchido para máquinas e veículos, inclusive os de terceiros (fretistas)?", "O alarme sonoro de ré está funcionando em todas as máquinas e veículos (caminhões basculantes, rolos, pás carregadeiras etc.)?", "As manobras de ré e as operações de carga e descarga de veículos e equipamentos são orientadas por sinaleiro, quando necessário, e realizadas sem pessoas na zona de manobra?", "A circulação de máquinas (rolos, minicarregadeira, pá carregadeira) está separada dos trabalhadores a pé, com área de manobra delimitada?", "As máquinas e veículos estão em condições seguras de operação (sem avarias aparentes, vazamentos ou pneus desgastados)?", "As avarias registradas no checklist são corrigidas em prazo compatível com a gravidade?", "Os veículos, máquinas e equipamentos, próprios e de terceiros, estão cadastrados e liberados pela Segurança do Trabalho, com documentação vigente (ex.: CRLV), e as restrições apontadas na liberação foram corrigidas no prazo?", "Os equipamentos são utilizados conforme sua finalidade, respeitando as distâncias em relação a redes elétricas e outras interferências?", "O abastecimento é realizado de forma segura e com equipamento adequado?", "Outros?"]], ["Produtos Químicos", ["As FDS/FISPQ dos produtos utilizados estão disponíveis nos locais de armazenamento e uso?", "Os produtos químicos estão identificados e armazenados adequadamente na frente de trabalho?", "Os trabalhadores que manipulam produtos químicos e combustíveis estão autorizados e capacitados?", "Outros?"]], ["Gestão de Terceiros", ["Os motoristas (fretistas) e demais terceiros estão cadastrados e autorizados?", "As máquinas e os veículos terceirizados estão cadastrados e autorizados?", "Outros?"]]], "projetos": [{"id": "L1", "nome": "SP-123 · Lote 1"}, {"id": "L2", "nome": "SP-123 · Lote 2"}], "executoras": ["Compec Galasso"], "atividades": ["Pavimentação", "Terraplenagem", "Obras de Arte Especiais", "Supressão vegetal"], "pontos": [{"nome": "Rotatória km 25", "lote": "L1", "lat": -22.866888, "lon": -45.596544}, {"nome": "Canteiro de Obras Lote 1", "lote": "L1", "lat": -22.969044, "lon": -45.642096}, {"nome": "Canteiro de Obras Lote 2", "lote": "L2", "lat": -22.861877, "lon": -45.605585}], "responsaveis": ["Rafael Oliveira (TST)", "Sílvia Pereira"], "gravidade": {"3.5": "Crítica", "3.6": "Crítica", "8.1": "Crítica", "8.3": "Crítica", "8.4": "Crítica", "8.5": "Crítica", "10.3": "Crítica", "10.8": "Crítica", "1.1": "Alta", "1.3": "Alta", "1.4": "Alta", "2.1": "Alta", "2.2": "Alta", "3.2": "Alta", "3.4": "Alta", "3.7": "Alta", "3.8": "Alta", "6.1": "Alta", "6.2": "Alta", "8.2": "Alta", "9.2": "Alta", "10.2": "Alta", "10.4": "Alta", "10.5": "Alta", "1.6": "Baixa", "4.1": "Baixa", "7.2": "Baixa", "11.1": "Baixa", "1.2": "Média", "1.5": "Média", "3.1": "Média", "3.3": "Média", "3.9": "Média", "3.10": "Média", "5.1": "Média", "5.2": "Média", "5.3": "Média", "6.3": "Média", "7.1": "Média", "9.1": "Média", "10.1": "Média", "10.6": "Média", "10.7": "Média", "10.9": "Média", "11.2": "Média", "11.3": "Média", "12.1": "Média", "12.2": "Média"}, "prazo_padrao": {"Crítica": 0, "Alta": 2, "Média": 5, "Baixa": 10}};
 // Chaves próprias: no Android, arquivos abertos do aparelho podem compartilhar o mesmo armazenamento.
 // Modo teste (ligado na tela de início): dados à parte, código #T001…, apagável depois.
 const MODO_TESTE = (() => { try { return localStorage.getItem("lvsst_modo_teste") === "1"; } catch { return false; } })();
@@ -652,7 +654,7 @@ let FOTOS_A_APAGAR = [], AVISO_NOVA = "";
     history.replaceState(null, "", location.pathname);
     if (S.final) {
       if (S.final.sync?.ok) { FOTOS_A_APAGAR = fotosIA(S); S = novoEstado(); ls.set(STORE_KEY, S); }
-      else AVISO_NOVA = "A inspeção anterior ainda não foi enviada ao banco (ou tem alterações não enviadas). Ela aparece abaixo e será enviada assim que houver internet; depois disso, toque em “Nova inspeção”.";
+      else AVISO_NOVA = "A inspeção anterior ainda não foi enviada ao banco (ou tem alterações não enviadas). Ela aparece abaixo e será enviada assim que houver internet; depois disso, toque em “Registrar outra OBS avulsa”.";
     } else {
       if (guardarAtualIA()) AVISO_NOVA = "A OBS avulsa que estava em andamento foi guardada em “Meus rascunhos”, na tela inicial (eliminada em 3 dias se não for retomada).";
       S = novoEstado(); ls.set(STORE_KEY, S);
@@ -722,7 +724,7 @@ function montarListas(){
   const a = S.h.atividade, extra = a && a !== "__outra" && !MODEL.atividades.includes(a) ? [[a, a]] : [];
   opt($("#h_atividade"), [["","Selecione"], ...MODEL.atividades.map((x) => [x, x]), ...extra, ["__outra","Outra"]], a);
   montarPontos();
-  $("#dl_resp").innerHTML = MODEL.responsaveis.map((r) => `<option value="${esc(r)}">`).join("");
+  montarResp();
 }
 async function carregarListas(){
   if (!sb) return;
@@ -733,6 +735,24 @@ async function carregarListas(){
     if (aplicarListas(data)) montarListas();
   } catch {}
 }
+// Encarregado / Responsável: lista completa (cadastrada no menu Admin) + "Outro" para digitar
+function montarResp(){
+  const lista = MODEL.responsaveis || [], v = S.h.resp || "";
+  const sel = v ? (lista.includes(v) ? v : "__outro") : (RESP_OUTRO ? "__outro" : "");
+  opt($("#h_resp_sel"), [["", "Selecione"], ...lista.map((r) => [r, r]), ["__outro", "Outro (digitar o nome)"]], sel);
+  $("#w_resp_outro").hidden = sel !== "__outro";
+  if (!$("#h_resp_sel").dataset.ok) {
+    $("#h_resp_sel").dataset.ok = "1";
+    $("#h_resp_sel").addEventListener("change", (e) => {
+      const val = e.target.value;
+      RESP_OUTRO = val === "__outro";
+      if (RESP_OUTRO) { if ((MODEL.responsaveis || []).includes(S.h.resp)) S.h.resp = ""; $("#h_resp").value = S.h.resp || ""; $("#w_resp_outro").hidden = false; $("#h_resp").focus(); }
+      else { S.h.resp = val; $("#h_resp").value = val; $("#w_resp_outro").hidden = true; }
+      salvar();
+    });
+  }
+}
+let RESP_OUTRO = false;
 function toggleOutros(){
   $("#w_atividade_outra").hidden = S.h.atividade !== "__outra";
   $("#w_ponto_outro").hidden = S.h.ponto !== "__outro";
@@ -854,16 +874,17 @@ function validar(){
   S.a.forEach((a, i) => { const f = faltando(a); if (f.length) e.push(`Apontamento ${String(i+1).padStart(2,"0")}: falta ${f.join(", ")}`); });
   return e;
 }
+const eAvulsa = (x) => /-AVU-/.test(x.codigo || "");
 function ordemDoDia(){
-  const h = ls.get(HIST_KEY) || [];
+  const h = (ls.get(HIST_KEY) || []).filter(eAvulsa);
   return h.filter((x) => x.data === S.h.data && x.projeto === "SP-123").length + 1;
 }
-/* Código: #036_SP-123-LVI-SST-26.11.26-2_Pavimentação
-   #NNN = número da aplicação (sequencial geral, começa em 33; #001–#032 são as LVs antigas importadas) · AA.MM.DD · -n só a partir da 2ª do dia · _Atividade */
-const NUMERO_INICIAL = MODO_TESTE ? 1 : 33;
-function proximoNumeroLocal(){ const h = ls.get(HIST_KEY) || []; return Math.max(NUMERO_INICIAL - 1, ...h.map((x) => Number(x.num) || 0)) + 1; }
+/* Código da OBS avulsa: #001_SP-123-AVU-SST-26.11.26_Pavimentação
+   #NNN = sequência própria das OBS avulsas (começa em #001, separada da numeração das LVs) · AVU = avulsa · AA.MM.DD · _Atividade */
+const NUMERO_INICIAL = 1;
+function proximoNumeroLocal(){ const h = (ls.get(HIST_KEY) || []).filter(eAvulsa); return Math.max(NUMERO_INICIAL - 1, ...h.map((x) => Number(x.num) || 0)) + 1; }
 function atividadeCod(){ return (valorAtividade() || "").trim().replace(/[\\/:*?"<>|#]+/g, "").replace(/\s+/g, "_"); }
-function codigoLV(n, num){ const [y,m,d] = S.h.data.split("-"); return `#${MODO_TESTE ? "T" : ""}${String(num).padStart(3, "0")}_SP-123-LVI-SST-${y.slice(2)}.${m}.${d}${n > 1 ? "-" + n : ""}_${atividadeCod()}`; }
+function codigoLV(n, num){ const [y,m,d] = S.h.data.split("-"); return `#${MODO_TESTE ? "T" : ""}${String(num).padStart(3, "0")}_SP-123-AVU-SST-${y.slice(2)}.${m}.${d}_${atividadeCod()}`; }
 function abrirFinalizar(){
   const errs = validar(); const c = contagens();
   const sh = $("#sheet");
@@ -872,9 +893,9 @@ function abrirFinalizar(){
     ${errs.length ? `<p><b>Antes de finalizar, complete:</b></p><ul class="errs">${errs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <div class="actions"><button class="btn sec" id="mFechar" type="button">Voltar ao preenchimento</button></div>`
     : `${S.a.length ? "" : '<p class="hint">Inspeção sem apontamentos: o PDF registrará que nenhuma OBS foi identificada.</p>'}
-      <label class="f">Número da aplicação (#)<input id="mNum" type="number" min="1" inputmode="numeric" value="${S.final?.num || proximoNumeroLocal()}"></label>
-      <label class="f">Ordem da inspeção no dia (n)<input id="mOrdem" type="number" min="1" inputmode="numeric" value="${S.final?.n || ordemDoDia()}"></label>
-      <p class="hint" id="mHintOrdem">Sem internet, confira o último número usado e se outro inspetor já registrou inspeção nesta data. O sufixo -2, -3… só aparece a partir da 2ª inspeção do dia.</p>
+      <label class="f">Número da OBS avulsa (#)<input id="mNum" type="number" min="1" inputmode="numeric" value="${S.final?.num || proximoNumeroLocal()}"></label>
+      <label class="f" hidden>Ordem da inspeção no dia (n)<input id="mOrdem" type="number" min="1" inputmode="numeric" value="${S.final?.n || ordemDoDia()}"></label>
+      <p class="hint" id="mHintOrdem">As OBS avulsas têm numeração própria (#001, #002…), separada das LVs. Sem internet, confira o último número usado.</p>
       <p>Código: <span class="code" id="mCodigo"></span></p>
       <div class="actions">
         <button class="btn" id="mGerar" type="button">Gerar PDF e compartilhar</button>
@@ -882,21 +903,22 @@ function abrirFinalizar(){
       </div><p class="hint" id="mMsg"></p>`}`;
   $("#modal").classList.add("open");
   $("#mFechar").onclick = () => $("#modal").classList.remove("open");
+  if (S.final && $("#mGerar")) { $("#mFechar").textContent = "Voltar ao painel"; $("#mFechar").onclick = voltarPainel; }
   const ordem = $("#mOrdem");
   if (ordem) {
     const num = $("#mNum");
     const upd = () => { $("#mCodigo").textContent = codigoLV(Math.max(1, Number(ordem.value) || 1), Math.max(1, Number(num.value) || 1)); };
     ordem.oninput = upd; num.oninput = upd; upd();
     if (sb && navigator.onLine && !S.final) {
-      sb.rpc("proxima_numero", { p_teste: MODO_TESTE }).then(({ data }) => {
+      sb.rpc("proxima_numero", { p_teste: MODO_TESTE, p_tipo: "IA" }).then(({ data }) => {
         if (!data || !document.body.contains(num)) return;
         if (data !== (Number(num.value) || 0)) { num.value = data; upd(); }
-        $("#mHintOrdem").textContent = "Número e ordem do dia sugeridos pelo banco de dados, considerando as inspeções de todos os inspetores. O sufixo -2, -3… só aparece a partir da 2ª inspeção do dia.";
+        $("#mHintOrdem").textContent = "Número sugerido pelo banco de dados (próxima OBS avulsa, considerando todos os inspetores).";
       }).catch(() => {});
     }
     $("#mGerar").onclick = () => gerarECompartilhar(Math.max(1, Number(ordem.value) || 1), Math.max(1, Number(num.value) || 1));
     if (sb && navigator.onLine && !S.final) {
-      sb.rpc("proxima_ordem", { p_data: S.h.data, p_teste: MODO_TESTE }).then(({ data }) => {
+      sb.rpc("proxima_ordem", { p_data: S.h.data, p_teste: MODO_TESTE, p_tipo: "IA" }).then(({ data }) => {
         if (!data || !document.body.contains(ordem)) return;
         if (data > (Number(ordem.value) || 0)) { ordem.value = data; upd(); }
       }).catch(() => {});
@@ -929,10 +951,11 @@ async function gerarECompartilhar(n, num){
     msg.innerHTML = base + (env.ok ? " <b style='color:var(--c)'>✓ Registrada no banco de dados.</b>" : ` <b style='color:var(--nc)'>⚠ Não enviada ao banco: ${esc(env.msg)}</b> Use “Enviar ao banco” na faixa do topo.`);
     const acts = btn.parentElement;
     if (!$("#mNova")) {
-      acts.insertAdjacentHTML("beforeend", `<button class="btn sec" id="mBaixar" type="button">Baixar o PDF de novo</button><button class="btn sec" id="mNova" type="button">Nova inspeção</button>`);
+      acts.insertAdjacentHTML("beforeend", `<button class="btn sec" id="mNova" type="button">Registrar outra OBS avulsa</button><button class="btn sec" id="mBaixar" type="button">Baixar o PDF de novo</button>`);
       $("#mBaixar").onclick = () => baixar(blob, nome);
       $("#mNova").onclick = novaLV;
     }
+    const fe = $("#mFechar"); if (fe) { fe.textContent = "Voltar ao painel"; fe.onclick = voltarPainel; acts.appendChild(fe); }
   } catch (e) {
     msg.textContent = "Erro ao gerar o PDF: " + (e.message || e);
   } finally { btn.disabled = false; }
@@ -942,9 +965,15 @@ function baixar(blob, nome){
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
 }
 
+/* Volta ao painel. Se a OBS já está no banco, limpa o aparelho para a próxima começar em branco. */
+async function voltarPainel(){
+  if (S.final && !S.final.sync?.ok && !confirm("Esta OBS ainda NÃO foi enviada ao banco de dados. Ela continua salva neste aparelho e pode ser enviada depois, abrindo “OBS avulsa” de novo. Voltar ao painel mesmo assim?")) return;
+  if (S.final?.sync?.ok) { for (const a of S.a) for (const id of a.fotos || []) await fotoDel(id); S = novoEstado(); ls.set(STORE_KEY, S); }
+  location.href = "index.html?v=" + Date.now();
+}
 async function novaLV(){
   const pend = S.final && !S.final.sync?.ok;
-  if (!confirm(pend
+  if (pend || !S.final) if (!confirm(pend
     ? "ATENÇÃO: esta inspeção ainda NÃO foi enviada ao banco de dados (ou tem alterações não enviadas). Se começar outra agora, ela e as fotos serão apagadas do aparelho. Começar outra mesmo assim?"
     : "Começar uma nova inspeção? As fotos desta inspeção serão apagadas do aparelho (o PDF já gerado não é afetado).")) return;
   for (const a of S.a) for (const id of a.fotos || []) await fotoDel(id);
@@ -963,8 +992,8 @@ function mostrarSituacao(){
     : `<span class="sync pend">⚠ ${sy?.alterada ? "Alterações ainda não enviadas ao banco" : "Ainda não enviada ao banco de dados"}${sy?.erro && !sy?.alterada ? ": " + esc(sy.erro) : ""}</span>`;
   b.innerHTML = `<b>Inspeção finalizada</b><span class="code">${esc(S.final.codigo)}</span>${st}
     <span class="hint">Pode continuar editando. Para atualizar o PDF e o banco, use “Finalizar” de novo${sy?.ok ? "" : " ou “Enviar ao banco”"}.</span>
-    <div class="actions">${sy?.ok ? "" : '<button class="btn sm" type="button" id="cEnviar">Enviar ao banco</button>'}<button class="btn sec sm" type="button" id="cNova">Nova inspeção</button></div>`;
-  $("#cNova").onclick = novaLV;
+    <div class="actions">${sy?.ok ? "" : '<button class="btn sm" type="button" id="cEnviar">Enviar ao banco</button>'}<button class="btn sm" type="button" id="cPainel">Voltar ao painel</button><button class="btn sec sm" type="button" id="cNova">Registrar outra OBS avulsa</button></div>`;
+  $("#cNova").onclick = novaLV; $("#cPainel").onclick = voltarPainel;
   if ($("#cEnviar")) $("#cEnviar").onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = "Enviando…";
     const r = await enviarAoBanco();
@@ -1074,8 +1103,8 @@ function montarPayload(pdfPath, caminho){
 }
 function msgErro(e){
   const m = e?.message || String(e);
-  if (/_numero_(key|real|teste)/i.test(m)) return "já existe no banco outra inspeção com este número de aplicação (#). Finalize de novo com o número seguinte.";
-  if (e?.code === "23505" || /duplicate key|_codigo_key/i.test(m)) return "já existe no banco outro registro com este código. Finalize de novo mudando a ordem do dia.";
+  if (/_numero_(key|real|teste)/i.test(m)) return "já existe no banco outra OBS avulsa com este número (#). Finalize de novo com o número seguinte.";
+  if (e?.code === "23505" || /duplicate key|_codigo_key/i.test(m)) return "já existe no banco outra OBS avulsa com este código. Finalize de novo com o número seguinte.";
   if (/LV_BLOQUEADA/.test(m)) return "esta inspeção é de outro inspetor; só o autor ou o administrador podem alterá-la.";
   if (/row-level security|permission denied|not authorized|unauthorized/i.test(m)) return "seu usuário não tem permissão para enviar (confira o papel no cadastro).";
   if (/failed to fetch|network|load failed/i.test(m)) return "sem internet. Será enviada quando a conexão voltar.";
@@ -1292,7 +1321,7 @@ $("#btnRascunho").addEventListener("click", () => {
   sh.innerHTML = `<h3>Rascunho salvo</h3>
     <p>Salvo às ${agoraHM()} neste aparelho. Ele aparece na tela inicial, em “Meus rascunhos de OBS avulsa”, visível só para você. <b>Rascunhos são eliminados automaticamente 3 dias depois da última alteração.</b></p>
     <div class="actions">
-      <a class="btn" href="index.html">Voltar à tela inicial</a>
+      <button class="btn" type="button" data-irinicio>Voltar à tela inicial</button>
       <button class="btn sec" id="rCont" type="button">Continuar preenchendo</button>
       <button class="btn sec" id="rOutra" type="button">Guardar e começar outra</button>
     </div>`;
@@ -1309,6 +1338,7 @@ $("#saved").textContent = S.final ? "finalizada: " + S.final.codigo : "";
 mostrarSituacao();
 if (MODO_TESTE) $("#faixaTeste").hidden = false;
 iniciarLogin();
+document.addEventListener("click", (e) => { if (e.target.closest("[data-irinicio]")) { try { salvar(); } catch {} location.href = "index.html?v=" + Date.now(); } });
 </script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 

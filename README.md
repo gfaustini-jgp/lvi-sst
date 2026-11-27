@@ -111,6 +111,25 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
 - **Desvio avulso depois de finalizado**: continua editável no aparelho. Qualquer alteração fica marcada como **"⚠ Alterações ainda não enviadas"** até você tocar em *Finalizar* de novo (gera o PDF e envia) ou em *Enviar ao banco*. Pode ser finalizado sem apontamentos, e aí o PDF registra que nenhum desvio foi identificado.
 - **Tela de início**: avisa se há LV ou inspeção avulsa concluída neste aparelho que ainda não foi enviada ao banco.
 
+## Novidades da v4
+
+- **Encarregado / Responsável:** virou uma lista de seleção com todos os nomes cadastrados em ⚙ Admin → Listas do formulário, mais a opção “Outro (digitar o nome)”. Antes, o campo só mostrava o nome que combinava com o texto já preenchido. Vale para a LV e para a OBS avulsa.
+- **Rascunho na tela inicial:** ao salvar um rascunho e voltar à tela inicial (pelo botão, pelo “Início” ou pelo voltar do celular), a lista “Meus rascunhos” já aparece atualizada.
+- **Voltar depois de concluir:** depois de concluir uma OBS avulsa ou uma LV, o botão “Voltar ao painel” leva de fato à tela inicial (antes só fechava a janela e deixava a pessoa no formulário). Ao lado ficam “Registrar outra OBS avulsa” / “Aplicar outra LV”. Se a inspeção já está no banco, o aparelho é limpo para a próxima começar em branco; se ainda não foi enviada, o app avisa e ela continua guardada no aparelho.
+- **Código próprio da OBS avulsa:** a OBS avulsa deixou de usar o código da LV. Agora tem sequência própria, começando em #001, com a sigla **AVU** no lugar de LVI e sem o sufixo de ordem do dia. Exemplo: `#001_SP-123-AVU-SST-26.11.27_Escavação`, com os apontamentos `…_Escavação-A01`, `-A02`.
+- **LVs seguem a numeração delas** (próxima: #038), sem contar as avulsas. O sufixo -2, -3… da LV também passa a contar só as LVs do dia.
+- **Banco:** já atualizado (script `supabase/numeracao_avulsa_v4.sql`, também no fim do `schema.sql`). A OBS avulsa que já existia (#038) virou `#001_SP-123-AVU-SST-26.11.26_Escavação`. O PDF dela, gerado antes, continua com o código antigo impresso.
+- **Painel mais legível:** cada bloco (indicadores, gráficos, mapas de calor, recorrência, inspeções e OBS) ganhou um título de seção, borda e sombra mais marcadas, e uma faixa lateral no título de cada quadro.
+- **Pergunta da APR atualizada:** “A APR foi realizada antes do início da atividade, contempla os riscos envolvidos na execução dos trabalhos no dia, foi apresentada aos trabalhadores e está devidamente assinada?”. As LVs já registradas guardam o texto antigo; na análise de recorrência, o texto antigo e o novo contam como a mesma pergunta.
+- **Revisão das perguntas (modelo LVI-SET-002, 62 itens):**
+  - 2.2: exemplos passam a ser operadores de máquinas e equipamentos, motoristas, trabalhadores em altura, eletricistas e sinaleiros.
+  - 2.3 (nova): organização das atividades para garantir o posicionamento seguro dos trabalhadores, longe de zonas de risco e da movimentação de máquinas, veículos e cargas. O “Outros?” passou a 2.4.
+  - 6.1: instalações elétricas provisórias, incluindo geradores, cabos e extensões, com dispositivos de proteção adequados e DR quando aplicável.
+  - 9.3 (nova): kit de emergência ambiental e procedimento de atendimento a vazamentos, com cuidado para o trabalhador não se expor ao produto. O “Outros?” passou a 9.4.
+  - 10.3: manobras de ré e carga e descarga de veículos e equipamentos em geral, não só junto à vibroacabadora.
+  - 10.7: passa a abranger veículos, máquinas e equipamentos próprios e de terceiros, incluindo a correção das restrições apontadas na liberação.
+  - Rascunhos e LVs abertas no modelo anterior são ajustados sozinhos (o “Outros?” vai para 2.4 e 9.4 com a resposta que tinha). Na recorrência, os textos antigos e novos de 2.2, 6.1, 10.3 e 10.7 contam como a mesma pergunta.
+
 ## Novidades da v3
 
 - **Respostas já como NA:** a LV abre com todas as perguntas marcadas como NA, e o inspetor muda só o que se aplica. O botão “Marcar restantes como NA” saiu.
