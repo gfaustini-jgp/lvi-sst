@@ -2,13 +2,15 @@
 // Páginas: busca primeiro na internet (para receber atualizações); sem sinal, usa a cópia guardada.
 // Biblioteca do banco (CDN): usa a cópia guardada e atualiza em segundo plano.
 // Os dados do banco (Supabase) nunca passam por aqui.
-const CACHE = "lvsst-v5";
-const PAGINAS = ["./", "index.html", "lv.html", "avulso.html", "usuarios.html"];
+const CACHE = "lvsst-v6";
+const PAGINAS = ["./", "index.html", "lv.html", "avulso.html", "usuarios.html", "word.js"];
 const CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+// bibliotecas usadas pelo Word, pelo .zip e pelo mapa (guardadas para funcionar também sem internet)
+const LIBS = ["https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js", "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then(async (c) => {
-    for (const p of [...PAGINAS, CDN]) { try { await c.add(new Request(p, { cache: "reload" })); } catch {} }
+    for (const p of [...PAGINAS, CDN, ...LIBS]) { try { await c.add(new Request(p, { cache: "reload" })); } catch {} }
   }));
   self.skipWaiting();
 });

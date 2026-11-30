@@ -186,10 +186,20 @@ html,body{background:#e8e9ee}
 .grupo{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#55565c;margin:22px 0 10px}
 .grupo::after{content:"";flex:1;height:1px;background:#c9cad1}
 .graficos,.mapas{gap:14px}
+#mapaInsp{height:420px;border-radius:10px;border:1px solid var(--line);background:#eef0f3;z-index:0}
+.mlegenda{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin-top:8px}.mlegenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.mpop{font-size:12px;line-height:1.4}.mpop b{font-size:13px}
+.lotebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#fff7e6;border-bottom:1px solid #e0b56a;font-size:13px}
+.lotebar #loteInfo{font-weight:600;margin-right:auto}
+.item .selq{width:20px;height:20px;margin:0 8px 0 0;flex:none;vertical-align:middle}
+.dlg{border:0;border-radius:14px;padding:18px;max-width:460px;width:92vw;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg::backdrop{background:rgba(0,0,0,.45)}.dlg h3{margin:0 0 6px}.dlg textarea{min-height:90px}
+.excl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff;font-size:13px}
+.excl .cod{font-weight:700}.excl .j{margin:6px 0;padding:6px 8px;background:#f4f4f6;border-radius:6px}
 </style>
 </head>
 <body>
-<header class="top"><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><span class="rev" title="Revisão do app">Rev. 5</span><button class="hbtn" id="btnAdm" type="button" title="Administração" hidden>⚙ Admin</button><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><span class="rev" title="Revisão do app">Rev. 6</span><button class="hbtn" id="btnAdm" type="button" title="Administração" hidden>⚙ Admin</button><button class="usr" id="btnUser" type="button" hidden></button></header>
 <div class="simfaixa" id="simFaixa" hidden></div>
 <div class="menuusr" id="menuUsr" hidden>
   <div class="who" id="muWho"></div>
@@ -240,6 +250,13 @@ html,body{background:#e8e9ee}
     <div class="card"><p class="gt">Mapa de calor · últimas 2 semanas</p><p class="gsub" id="hm14sub"></p><div class="hm" id="hm14"></div><div class="escala">menos <i style="background:#cce3fd"></i><i style="background:#9dc8f7"></i><i style="background:#6aabf1"></i><i style="background:#338ced"></i><i style="background:#2370cd"></i><i style="background:#1757ac"></i><i style="background:#0e3d7e"></i> mais</div></div>
     <div class="card"><p class="gt">Mapa de calor · todo o histórico, por semana</p><p class="gsub">Todas as observações desde a primeira inspeção · só as semanas com inspeção (semana começando na segunda-feira)</p><div class="hm" id="hmTudo"></div><div class="escala">menos <i style="background:#cce3fd"></i><i style="background:#9dc8f7"></i><i style="background:#6aabf1"></i><i style="background:#338ced"></i><i style="background:#2370cd"></i><i style="background:#1757ac"></i><i style="background:#0e3d7e"></i> mais · role para o lado para ver as semanas anteriores</div></div>
   </section>
+  <p class="grupo">Mapa das inspeções</p>
+  <section class="card" id="secMapa">
+    <p class="gt">Mapa das inspeções</p>
+    <p class="gsub" id="mapaSub">Inspeções do período e dos filtros, pela coordenada registrada no aparelho.</p>
+    <div id="mapaInsp"></div>
+    <div class="mlegenda"><span><i style="background:#1b7f3b"></i>LV ≥ 90%</span><span><i style="background:#d99a00"></i>LV 75–90%</span><span><i style="background:#c62828"></i>LV &lt; 75%</span><span><i style="background:#3b5bdb"></i>OBS avulsa</span><span><i style="background:#8c8c91"></i>LV versão antiga</span></div>
+  </section>
   <p class="grupo">Recorrência</p>
   <section class="card rec" id="secRec">
     <p class="gt">Análise de recorrência</p>
@@ -252,7 +269,8 @@ html,body{background:#e8e9ee}
   <!-- caixa 1: inspeções -->
   <p class="grupo">Inspeções e OBS</p>
   <section class="caixa">
-    <div class="cab"><h2>Inspeções <small id="totInsp"></small></h2><button class="btn sec sm" type="button" id="csvInsp">CSV</button></div>
+    <div class="cab"><h2>Inspeções <small id="totInsp"></small></h2><button class="btn sec sm" type="button" id="btnLote">⬇ Baixar em lote</button><button class="btn sec sm" type="button" id="csvInsp">CSV</button></div>
+    <div class="lotebar" id="loteBar" hidden><span id="loteInfo">Marque as inspeções</span><label class="ch"><input type="checkbox" id="loteWord" checked> incluir Word (LVs)</label><button class="btn sec sm" type="button" id="loteTodas">Marcar todas da lista</button><button class="btn sm" type="button" id="loteBaixar" disabled>Baixar .zip</button><button class="btn sec sm" type="button" id="loteSair">Cancelar</button></div>
     <div class="rascbox" id="rascLV" hidden></div>
     <div class="corpo" id="listaInsp"></div>
   </section>
@@ -283,6 +301,7 @@ html,body{background:#e8e9ee}
       <button type="button" data-aba="listas">📋 Listas do formulário</button>
       <button type="button" data-aba="usuarios">👤 Usuários</button>
       <button type="button" data-aba="sug">💬 Sugestões</button>
+      <button type="button" data-aba="excl">🗑 LVIs excluídas</button>
     </nav>
     <div class="abasec" data-aba="sim">
       <h4>Simular a visão de outro perfil</h4>
@@ -320,6 +339,11 @@ html,body{background:#e8e9ee}
       <span class="hint">Cadastrar, mudar perfil, desativar e definir senhas.</span>
       <div class="row"><a class="btn sec sm" href="usuarios.html">Abrir cadastro de usuários</a></div>
     </div>
+    <div class="abasec" data-aba="excl" id="secExcl">
+      <h4>LVIs excluídas</h4>
+      <span class="hint">Cópia completa de cada LVI apagada (com as OBS e o histórico), quem apagou, quando e a justificativa. O PDF e as fotos continuam guardados.</span>
+      <div id="exclLista" style="margin-top:10px"></div>
+    </div>
     <div class="abasec" data-aba="sug" id="secSug">
       <h4>Sugestões de alteração</h4>
       <span class="hint">Anote o que quer mudar no site. Fica guardado no banco, só para administradores.</span>
@@ -342,6 +366,17 @@ html,body{background:#e8e9ee}
     <div class="mform" id="mForm"></div>
   </div>
 </div>
+
+<dialog id="dlgApagar" class="dlg">
+  <form method="dialog" id="fApagar">
+    <h3>Apagar LVI</h3>
+    <p id="apCod" class="code"></p>
+    <p class="hint">A LVI sai do painel, com as OBS dela. Uma cópia completa fica guardada para o administrador, com a sua justificativa. Se for a última LVI registrada, o número volta a ficar livre; se não for, o número não é reaproveitado.</p>
+    <label class="f">Justificativa (obrigatória)<textarea id="apJust" minlength="10" required placeholder="Ex.: LVI duplicada, aplicada por engano na frente errada…"></textarea></label>
+    <p class="hint" id="apMsg"></p>
+    <div class="row"><button class="btn" type="submit" id="apOk" style="background:var(--nc)">Apagar LVI</button><button class="btn sec" type="button" id="apCancelar">Cancelar</button></div>
+  </form>
+</dialog>
 
 <div class="login" id="login" hidden>
   <form class="lbox" id="loginForm">
@@ -368,12 +403,14 @@ html,body{background:#e8e9ee}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="word.js"></script>
 <script>
 "use strict";
 /* Mesma URL e chave das outras páginas */
 const SUPABASE_URL = "https://fvmidzcpdtjzddmwwrox.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fUtdkm3BPxgaLMAQfGz40w_imqGqU7x";
 const BUCKET = "lv-arquivos";
+let LOTE = null;   // Rev6: inspeções marcadas para baixar em lote (null = modo desligado)
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
@@ -564,6 +601,7 @@ async function montarRascunhosHome(){
     const k = RASC[tipo];
     box.innerHTML = `<h3>📝 Meus rascunhos de ${k.nome} (${l.length})</h3>
       <p class="hint">Visíveis só para você, neste aparelho. São eliminados automaticamente ${RASC_DIAS} dias depois da última alteração.</p>
+      ${tipo === "LV" ? `<div class="row" style="margin:6px 0 8px"><a class="btn sm" href="lv.html?lote=1">📤 Concluir e enviar em lote</a></div>` : ""}
       ${l.map((st) => `<div class="ritem"><div class="rt"><b>${esc(rascTitulo(st))}</b>${tipo === "LV" ? (() => { const n = Object.values(st.r || {}).filter((r) => r.v && r.v !== "NA").length; return n ? `${n} resposta${n === 1 ? "" : "s"} C/NC/CI` : "só NA até agora"; })() : `${(st.a || []).length} apontamento(s)`}${st.alterado ? ` · alterado ${dataHoraBR(st.alterado)}` : ""} · <span class="exp">${rascExpira(st)}</span></div>
         <a class="btn sm" href="${k.pagina}?rascunho=${encodeURIComponent(st.id)}">Continuar</a>
         <button class="ico" type="button" data-rdel="${tipo}|${esc(st.id)}" title="Excluir rascunho" aria-label="Excluir rascunho">🗑</button></div>`).join("")}`;
@@ -726,6 +764,7 @@ function render(){
   barras("#gLocal", topN(contar(ncBase, (x) => x.local), 10, "Outros locais"), null, "registrada");
   barras("#gAtiv", topN(contar(ncBase, (x) => x.atividade), 8, "Outras frentes"), null, "registrada");
   analises();
+  mapaInspecoes(lv);
   // caixa de inspeções
   $("#totInsp").textContent = `(${fmt(lv.length)})`;
   $("#listaInsp").innerHTML = lv.length ? lv.map(cartaoInsp).join("") : `<div class="vazio">Nenhuma inspeção com estes filtros.</div>`;
@@ -856,7 +895,7 @@ function cartaoInsp(x){
   const admin = papel() === "admin", meu = x.usuario_id === PERFIL.id && papel() === "inspetor";
   const desv = DADOS.nc.filter((n) => n.lv_id === x.id), ab = desv.filter(aberto).length;
   return `<div class="item lv${INSP_SEL === x.id ? " sel" : ""}">
-    <div class="l1"><span class="cod">${esc(x.codigo)}</span>${x.tipo === "IA"
+    <div class="l1">${LOTE ? `<input type="checkbox" class="selq" data-sel="${esc(x.id)}"${LOTE.has(x.id) ? " checked" : ""} aria-label="Selecionar">` : ""}<span class="cod">${esc(x.codigo)}</span>${x.tipo === "IA"
       ? `<span class="tag">Avulsa</span><span class="tag NC">${x.qtd_nc} apontamento${x.qtd_nc === 1 ? "" : "s"}</span>`
       : `<span class="tag">${x.importada ? "LV · versão antiga" : "LV"}</span><span class="tag">${x.conformidade == null ? "—" : String(x.conformidade).replace(".", ",") + "%"}</span><span class="tag NC">NC ${x.qtd_nc}</span><span class="tag CI">CI ${x.qtd_ci}</span><span class="tag">C ${x.qtd_c} · NA ${x.qtd_na}</span>`}</div>
     <div class="meta">${cabecalho(x)}</div>
@@ -864,9 +903,11 @@ function cartaoInsp(x){
     <div class="acts">
       ${desv.length ? `<button class="btn sec sm" type="button" data-verdesv="${esc(x.id)}">Ver OBS (${ab} em aberto)</button>` : ""}
       ${x.pdf_path ? `<button class="btn sec sm" type="button" data-pdf="${esc(x.pdf_path)}">PDF</button>` : ""}
+      ${x.tipo === "LV" && !x.importada ? `<button class="btn sec sm" type="button" data-word="${esc(x.id)}">Word</button>` : ""}
       ${x.lat != null ? `<a class="btn sec sm" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.lat},${x.lon}">Mapa</a>` : ""}
       ${(admin || meu) && !x.importada ? `<a class="btn sec sm" href="${x.tipo === "IA" ? "avulso.html" : "lv.html"}?editar=${encodeURIComponent(x.id)}">Editar</a>` : ""}
-      ${admin ? `<button class="btn sec sm" type="button" style="color:var(--nc)" data-apagar="${esc(x.id)}">Apagar</button>` : ""}
+      ${x.tipo === "LV" ? ((admin || meu) && !x.importada ? `<button class="btn sec sm" type="button" style="color:var(--nc)" data-apagarlv="${esc(x.id)}">Apagar</button>` : "")
+        : (admin ? `<button class="btn sec sm" type="button" style="color:var(--nc)" data-apagar="${esc(x.id)}">Apagar</button>` : "")}
     </div>
   </div>`;
 }
@@ -1091,6 +1132,117 @@ async function removerPasta(prefixo){
 }
 
 /* ---------- ações ---------- */
+/* ---------- Rev6: Word, baixar em lote, apagar LVI com justificativa, mapa, LVIs excluídas ---------- */
+const LIB_ZIP = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
+const nomeArq = (c) => String(c || "inspecao").replace(/[#\\/:*?"<>|]/g, "").trim();
+function baixarBlob(blob, nome){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); }
+async function baixarFotoUrl(path){ const d = await sb.storage.from(BUCKET).download(path); if (d.error) throw d.error; return URL.createObjectURL(d.data); }
+async function wordDaLv(id){
+  const { data: lv, error } = await sb.from("lvs").select("*").eq("id", id).maybeSingle();
+  if (error) throw error; if (!lv) throw new Error("LVI não encontrada.");
+  return LVWord.gerar(await LVWord.dadosDoBanco(lv, baixarFotoUrl));
+}
+function atualizarLote(){
+  const n = LOTE?.size || 0;
+  $("#loteInfo").textContent = n ? `${n} inspeç${n === 1 ? "ão selecionada" : "ões selecionadas"}` : "Marque as inspeções que quer baixar";
+  $("#loteBaixar").disabled = !n;
+}
+$("#btnLote").addEventListener("click", () => { LOTE = new Set(); $("#loteBar").hidden = false; render(); atualizarLote(); });
+$("#loteSair").addEventListener("click", () => { LOTE = null; $("#loteBar").hidden = true; render(); });
+$("#loteTodas").addEventListener("click", () => { (VIS.lv || []).forEach((x) => LOTE.add(x.id)); render(); atualizarLote(); });
+$("#loteBaixar").addEventListener("click", async () => {
+  const b = $("#loteBaixar"); b.disabled = true;
+  const comWord = $("#loteWord").checked, sel = DADOS.lv.filter((x) => LOTE.has(x.id)), falhas = [];
+  try {
+    await LVWord.carregarScript(LIB_ZIP);
+    const z = new JSZip(); let i = 0;
+    for (const x of sel) {
+      b.textContent = `Preparando ${++i} de ${sel.length}…`;
+      if (x.pdf_path) { const d = await sb.storage.from(BUCKET).download(x.pdf_path); if (d.error) falhas.push(x.codigo + " (PDF)"); else z.file(nomeArq(x.codigo) + ".pdf", d.data); }
+      else falhas.push(x.codigo + " (sem PDF)");
+      if (comWord && x.tipo === "LV" && !x.importada) { try { z.file(nomeArq(x.codigo) + ".docx", await wordDaLv(x.id)); } catch { falhas.push(x.codigo + " (Word)"); } }
+    }
+    if (falhas.length) z.file("LEIA-ME.txt", "Não foi possível incluir:\r\n" + falhas.join("\r\n"));
+    b.textContent = "Compactando…";
+    baixarBlob(await z.generateAsync({ type: "blob" }), `Inspecoes_SST_${new Date().toISOString().slice(0, 10)}.zip`);
+    if (falhas.length) alert("O arquivo foi baixado, mas alguns itens não entraram (veja o LEIA-ME.txt dentro do .zip):\n" + falhas.join("\n"));
+  } catch (er) { alert("Não foi possível montar o arquivo: " + (er.message || er)); }
+  finally { b.textContent = "Baixar .zip"; atualizarLote(); }
+});
+let AP_ID = null;
+document.addEventListener("click", async (e) => {
+  const sel = e.target.closest("[data-sel]");
+  if (sel && LOTE) { sel.checked ? LOTE.add(sel.dataset.sel) : LOTE.delete(sel.dataset.sel); atualizarLote(); return; }
+  const w = e.target.closest("[data-word]");
+  if (w) {
+    const lv = DADOS.lv.find((r) => r.id === w.dataset.word); w.disabled = true; const t = w.textContent; w.textContent = "Gerando…";
+    try { baixarBlob(await wordDaLv(lv.id), nomeArq(lv.codigo) + ".docx"); } catch (er) { alert("Não foi possível gerar o Word: " + (er.message || er)); }
+    finally { w.disabled = false; w.textContent = t; }
+    return;
+  }
+  const a = e.target.closest("[data-apagarlv]");
+  if (a) {
+    if (bloqueioSim()) return;
+    const lv = DADOS.lv.find((r) => r.id === a.dataset.apagarlv); if (!lv) return;
+    AP_ID = lv.id; $("#apCod").textContent = lv.codigo; $("#apJust").value = ""; $("#apMsg").textContent = ""; $("#apOk").disabled = false;
+    $("#dlgApagar").showModal(); setTimeout(() => $("#apJust").focus(), 50);
+  }
+});
+$("#apCancelar").addEventListener("click", () => $("#dlgApagar").close());
+$("#fApagar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const j = $("#apJust").value.trim();
+  if (j.length < 10) { $("#apMsg").textContent = "Escreva a justificativa (mínimo de 10 caracteres)."; return; }
+  $("#apOk").disabled = true; $("#apMsg").textContent = "Apagando…";
+  const { data, error } = await sb.rpc("excluir_lv", { p_id: AP_ID, p_justificativa: j });
+  if (error) { $("#apMsg").textContent = "Não foi possível apagar: " + error.message; $("#apOk").disabled = false; return; }
+  if (MODO_TESTE && papel() === "admin") { try { await removerPasta(AP_ID); } catch {} }
+  $("#dlgApagar").close();
+  alert(`LVI ${data.codigo} apagada.` + (MODO_TESTE ? "" : data.numero_reservado ? "\nO número dela não será reaproveitado (não era a última)." : "\nComo era a última LVI, o número volta a ficar livre."));
+  carregar();
+});
+async function carregarExcluidas(){
+  const box = $("#exclLista"); box.innerHTML = `<p class="hint">Carregando…</p>`;
+  const { data, error } = await sb.from("lvs_excluidas").select("id,codigo,data,inspetor,pdf_path,justificativa,reserva_numero,excluida_por_nome,excluida_em,observacoes").order("excluida_em", { ascending: false });
+  if (error) { box.innerHTML = `<p class="hint">Não foi possível carregar: ${esc(error.message)}</p>`; return; }
+  box.innerHTML = data.length ? data.map((x) => `<div class="excl"><span class="cod">${esc(x.codigo)}</span>
+    <div class="hint">${dataBR(x.data)} · Inspetor: ${esc(x.inspetor || "—")} · ${(x.observacoes || []).length} OBS guardada${(x.observacoes || []).length === 1 ? "" : "s"}</div>
+    <div class="j"><b>Justificativa:</b> ${esc(x.justificativa)}</div>
+    <div class="hint">Apagada por ${esc(x.excluida_por_nome || "—")} em ${new Date(x.excluida_em).toLocaleString("pt-BR")} · ${x.reserva_numero ? "número reservado (não será reaproveitado)" : "número liberado (era a última)"}</div>
+    ${x.pdf_path ? `<div class="row"><button class="btn sec sm" type="button" data-pdf="${esc(x.pdf_path)}">Abrir o PDF</button></div>` : ""}</div>`).join("")
+    : `<p class="hint">Nenhuma LVI excluída até agora.</p>`;
+}
+let MAPA = null, CAMADA = null, LEAFLET_OK = null;
+function carregarLeaflet(){
+  if (!LEAFLET_OK) LEAFLET_OK = new Promise((ok, falha) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = LEAFLET + "leaflet.css"; document.head.appendChild(css);
+    const js = document.createElement("script"); js.src = LEAFLET + "leaflet.js"; js.onload = ok; js.onerror = () => { LEAFLET_OK = null; falha(); }; document.head.appendChild(js);
+  });
+  return LEAFLET_OK;
+}
+async function mapaInspecoes(lv){
+  const pts = lv.filter((x) => x.lat != null && x.lon != null);
+  $("#mapaSub").textContent = `${pts.length} de ${lv.length} inspeç${lv.length === 1 ? "ão" : "ões"} do período e dos filtros com coordenada registrada. Toque num ponto para ver os dados.`;
+  try { await carregarLeaflet(); } catch { $("#mapaInsp").innerHTML = `<div class="semdados" style="padding:20px">Mapa indisponível sem internet.</div>`; return; }
+  if (!MAPA) {
+    MAPA = L.map("mapaInsp", { scrollWheelZoom: false });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(MAPA);
+    CAMADA = L.layerGroup().addTo(MAPA);
+  }
+  CAMADA.clearLayers();
+  const cor = (x) => x.tipo === "IA" ? "#3b5bdb" : x.importada ? "#8c8c91" : x.conformidade >= 90 ? "#1b7f3b" : x.conformidade >= 75 ? "#d99a00" : "#c62828";
+  const lim = [];
+  for (const x of pts) {
+    const ab = DADOS.nc.filter((n) => n.lv_id === x.id && aberto(n)).length;
+    const pct = x.conformidade == null ? "—" : String(x.conformidade).replace(".", ",") + "%";
+    CAMADA.addLayer(L.circleMarker([x.lat, x.lon], { radius: 8, color: "#fff", weight: 2, fillColor: cor(x), fillOpacity: .92 })
+      .bindPopup(`<div class="mpop"><b>${esc(x.codigo)}</b><br>${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0, 5) : ""} · ${esc(x.local || "")}${x.km ? " · km " + esc(x.km) : ""}<br>${esc(x.atividade || "")} · ${esc(x.inspetor || "")}<br>${x.tipo === "IA" ? `${x.qtd_nc} apontamento${x.qtd_nc === 1 ? "" : "s"}` : `Conformidade ${pct} · NC ${x.qtd_nc}`} · ${ab} OBS em aberto</div>`));
+    lim.push([x.lat, x.lon]);
+  }
+  if (lim.length) MAPA.fitBounds(lim, { padding: [30, 30], maxZoom: 15 }); else MAPA.setView([-23.55, -46.63], 9);
+  setTimeout(() => MAPA.invalidateSize(), 60);
+}
 async function urlAssinada(path){ const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 3600); if (error) throw error; return data.signedUrl; }
 document.addEventListener("click", async (e) => {
   const tr = e.target.closest("[data-trat]");
@@ -1166,7 +1318,7 @@ function abrirAdm(foco){
   $("#simEmpresa").innerHTML = emps.map((v) => `<option${v === SIM?.empresa ? " selected" : ""}>${esc(v)}</option>`).join("");
   $("#simPapel").value = SIM?.papel || ""; $("#simEmpBox").hidden = $("#simPapel").value !== "executora";
   $("#admPainel").hidden = false; document.body.style.overflow = "hidden";
-  carregarSugestoes(); carregarListasAdm();
+  carregarSugestoes(); carregarListasAdm(); carregarExcluidas();
   abaAdm(foco === "sug" ? "sug" : (() => { try { return sessionStorage.getItem("lvsst_aba_adm"); } catch { return null; } })() || "sim");
   if (foco === "sug") { const rot = { inspetor: "Inspetor", consulta: "Consulta", executora: "Executora" }; if (SIM?.papel && !$("#sugTela").value) $("#sugTela").value = "Tela inicial · visão " + rot[SIM.papel] + (SIM.papel === "executora" ? " (" + SIM.empresa + ")" : ""); setTimeout(() => $("#sugTexto").focus(), 50); }
 }

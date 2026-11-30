@@ -111,6 +111,19 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
 - **Desvio avulso depois de finalizado**: continua editável no aparelho. Qualquer alteração fica marcada como **"⚠ Alterações ainda não enviadas"** até você tocar em *Finalizar* de novo (gera o PDF e envia) ou em *Enviar ao banco*. Pode ser finalizado sem apontamentos, e aí o PDF registra que nenhum desvio foi identificado.
 - **Tela de início**: avisa se há LV ou inspeção avulsa concluída neste aparelho que ainda não foi enviada ao banco.
 
+## Novidades da Rev6
+
+- **Numeração reiniciada:** a LVI de teste #038 e a OBS dela foram apagadas; a próxima LVI é a **#033**.
+- **Apagar LVI com justificativa:** o inspetor apaga só as LVIs dele; o administrador, qualquer uma. A justificativa é obrigatória. As LVIs antigas (#001 a #032) não têm mais o botão Apagar.
+- **Arquivo de LVIs excluídas (Admin → 🗑 LVIs excluídas):** cópia completa de cada LVI apagada, com as OBS e o histórico, quem apagou, quando e por quê. O PDF e as fotos continuam guardados.
+- **Numeração ao apagar:** se a LVI apagada era a última, o número volta a ficar livre; se não era, o número fica reservado e não é reaproveitado.
+- **Word (.docx):** ao concluir a LVI aparece “Baixar em Word”, com o mesmo conteúdo do PDF (cabeçalho, resultado, perguntas, OBS e fotos). No painel, cada LVI tem também o botão “Word”.
+- **Voltar ao painel:** a janela de concluir a LVI tem “Voltar ao painel” em todas as etapas (antes de concluir, a LVI fica como rascunho).
+- **Envio em lote (LVI):** em “Meus rascunhos de LV”, o botão “Concluir e enviar em lote” mostra as LVIs do inspetor, marca as completas e, de uma vez, numera, gera o PDF e transmite cada uma. No fim, dá para baixar os PDFs num .zip.
+- **Baixar em lote (painel):** na caixa Inspeções, “⬇ Baixar em lote” permite marcar inspeções e baixar os PDFs (e o Word das LVIs) num único .zip.
+- **Mapa das inspeções:** novo bloco no painel com um ponto por inspeção (cor pela conformidade; avulsas em azul), respeitando o período e os filtros.
+- Banco: script `supabase/exclusao_v6.sql` (já aplicado; também no fim do `schema.sql`). Novo arquivo `word.js`.
+
 ## Novidades da v5
 
 - **Km sem o “+”:** o inspetor digita só os números e o campo coloca o “+” sozinho antes dos 3 últimos dígitos (10600 → 010+600). O teclado do celular abre só com números.
