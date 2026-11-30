@@ -82,6 +82,36 @@
     ], { w: LARG / 5, fill: i === 4 ? "1D1D1F" : undefined, va: VerticalAlign.CENTER })) })]));
     corpo.push(p(t("Conformidade = (C + 0,5 × CI) ÷ (C + CI + NC) × 100. CI vale meio ponto; itens NA não entram no cálculo.", { size: 14, color: "8C8C91" }), { before: 60, after: 120 }));
 
+    // Rev7 · Reinspeção: verificação das OBS em aberto
+    const SIT = { regularizada: ["Regularizada", "1B6E2D", "E3F4E6"], persiste: ["Persiste", "C62828", "FDE2E1"], parcial: ["Parcial", "8A5A00", "FFF1CC"] };
+    const itensComPergunta = new Set(d.grupos.flatMap((g) => g.itens.map((i) => i.item)));
+    const verifPorItem = (k) => (d.verificacoes || []).filter((v) => v.item && v.item === k);
+    const linhaVerif = (v) => {
+      const [rot, cor, fundo] = SIT[v.situacao] || ["—", "1D1D1F", "FFFFFF"];
+      const det = [p([t("🔎 Verificação da OBS " + v.codigo + "   ", { size: 16, bold: true }), t(rot, { size: 16, bold: true, color: cor })], { after: 30 }),
+        p(t(`Antes: ${v.status || ""}${v.prazo ? " · prazo " + v.prazo : ""} — ${v.descricao || ""}`, { size: 15, color: "6E6E73" }), { after: 30 })];
+      if (v.texto) det.push(p(t(v.texto, { size: 16 }), { after: 40 }));
+      if (v.fotos?.length) det.push(p(v.fotos.flatMap((f, i) => i ? [t(" "), img(f, 160, 120)] : [img(f, 160, 120)]), { after: 20 }));
+      return new TableRow({ cantSplit: true, children: [cel(det, { w: LARG, span: 3, fill: fundo })] });
+    };
+    const vSem = (d.verificacoes || []).filter((v) => !v.item || !itensComPergunta.has(v.item));
+    if (vSem.length) {
+      corpo.push(p([t("Verificação das OBS de registros avulsos", { size: 22, bold: true }), t(d.base ? `   reinspeção da ${d.base}` : "", { size: 16, color: "8C8C91" })], { before: 200, after: 80, keepNext: true }));
+      const lv_ = [new TableRow({ children: ["OBS", "Antes", "Agora"].map((h, i) => cel(p(t(h, { size: 14, bold: true, color: "6E6E73" }), { after: 0 }), { w: [4300, 2800, LARG - 7100][i], fill: "F4F4F6" })) })];
+      for (const v of vSem) {
+        const [rot, cor, fundo] = SIT[v.situacao] || ["—", "1D1D1F", "FFFFFF"];
+        const agora = [p(t(rot, { size: 17, bold: true, color: cor }), { after: 20 })];
+        if (v.texto) agora.push(p(t(v.texto, { size: 16 }), { after: 40 }));
+        if (v.fotos?.length) agora.push(p(v.fotos.flatMap((f, i) => i ? [t(" "), img(f, 140, 105)] : [img(f, 140, 105)]), { after: 20 }));
+        lv_.push(new TableRow({ cantSplit: true, children: [
+          cel([p(t(v.codigo, { size: 16, bold: true }), { after: 20 }), p(t(v.descricao || "", { size: 15, color: "55555A" }), { after: 0 })], { w: 4300 }),
+          cel([p(t(v.status || "", { size: 16 }), { after: 20 }), p(t(v.prazo ? `prazo ${v.prazo}` : "", { size: 15, color: "6E6E73" }), { after: 0 })], { w: 2800 }),
+          cel(agora, { w: LARG - 7100, fill: fundo })
+        ] }));
+      }
+      corpo.push(tabela([4300, 2800, LARG - 7100], lv_));
+    }
+
     // Perguntas por tema
     let nObs = 0;
     for (const g of d.grupos) {
@@ -95,7 +125,17 @@
           cel(p(t(it.pergunta, { size: 17 }), { after: 0 }), { w: LARG - 760 - 1100 }),
           cel(p(t(it.resposta || "—", { size: 16, bold: true, color: letra }), { align: AlignmentType.CENTER, after: 0 }), { w: 1100, fill: fundo, va: VerticalAlign.CENTER })
         ] }));
-        if (it.resposta === "NC" || it.resposta === "CI") {
+        if (it.resposta === "NC" && it.mantida != null) {
+          linhas.push(new TableRow({ cantSplit: true, children: [cel([
+            p(t(`OBS mantida ${it.mantida} · Item ${it.item}`, { size: 18, bold: true, color: "C62828" }), { after: 40 }),
+            p(t("Verificada em campo nesta reinspeção: a OBS continua em aberto (verificação logo abaixo).", { size: 16, color: "6E6E73" }), { after: 0 })
+          ], { w: LARG, span: 3, fill: "FDF3F3" })] }));
+        } else if (it.resposta === "C" && it.conforme_desc) {
+          const det = [p(t(`Item conforme · Item ${it.item}`, { size: 18, bold: true, color: "1B6E2D" }), { after: 40 }),
+            p(t("O QUE ESTAVA CONFORME", { size: 13, bold: true, color: "8C8C91" }), { after: 0 }), p(t(it.conforme_desc, { size: 17 }), { after: 60 })];
+          if (it.fotos?.length) det.push(p(it.fotos.flatMap((f, i) => i ? [t("   "), img(f, 220, 165)] : [img(f, 220, 165)]), { after: 40 }));
+          linhas.push(new TableRow({ cantSplit: true, children: [cel(det, { w: LARG, span: 3, fill: "F2FAF4" })] }));
+        } else if (it.resposta === "NC" || it.resposta === "CI") {
           const det = [];
           det.push(p(t(it.resposta === "NC" ? `OBS ${String(++nObs).padStart(2, "0")} · Item ${it.item}` : `Correção imediata · Item ${it.item}`, { size: 18, bold: true, color: it.resposta === "NC" ? "C62828" : "8A5A00" }), { after: 40 }));
           const bloco = (rot, txt) => { if (txt) { det.push(p(t(rot, { size: 13, bold: true, color: "8C8C91" }), { after: 0 })); det.push(p(t(txt, { size: 17 }), { after: 60 })); } };
@@ -106,6 +146,7 @@
           if (fotos.length) det.push(p(fotos.flatMap(([f], i) => i ? [t("   "), img(f, 220, 165)] : [img(f, 220, 165)]), { after: 40 }));
           linhas.push(new TableRow({ cantSplit: true, children: [cel(det, { w: LARG, span: 3, fill: it.resposta === "NC" ? "FDF3F3" : "FFFBEF" })] }));
         }
+        for (const v of verifPorItem(it.item)) linhas.push(linhaVerif(v));
       }
       corpo.push(tabela([760, LARG - 760 - 1100, 1100], linhas));
     }
@@ -142,7 +183,9 @@
       if (!mapa.has(n)) mapa.set(n, { n, nome: r.grupo, itens: [] });
       mapa.get(n).itens.push({ item: r.item, pergunta: r.pergunta, resposta: r.resposta, descricao: r.descricao, sugestao: r.sugestao, acoes: r.acoes, gravidade: r.gravidade,
         prazo: r.resposta === "NC" && r.prazo_dias != null ? `${br(soma(lv.data, r.prazo_dias))} (${r.prazo_dias} dias)` : "",
-        fotos: (r.resposta === "NC" || r.resposta === "CI") ? await imgs(r.fotos) : [], fotos_correcao: r.resposta === "CI" ? await imgs(r.fotos_correcao) : [] });
+        fotos: (r.resposta === "NC" || r.resposta === "CI" || (r.resposta === "C" && r.descricao)) ? await imgs(r.fotos) : [], fotos_correcao: r.resposta === "CI" ? await imgs(r.fotos_correcao) : [],
+        conforme_desc: r.resposta === "C" && /^outros/i.test(String(r.pergunta || "").trim()) ? r.descricao : null,
+        mantida: r.obs_mantida ? [].concat(r.obs_mantida).join(", ") : null });
     }
     const pct = lv.conformidade == null ? "—" : String(Number(lv.conformidade).toFixed(1)).replace(".", ",") + "%";
     return { codigo: lv.codigo, modelo: lv.modelo,
@@ -150,7 +193,10 @@
                ["Data", br(lv.data)], ["Hora", (lv.hora || "").slice(0, 5) || "—"], ["Inspetor", lv.inspetor], ["Encarregado", lv.encarregado || "—"],
                ["Coordenada", lv.lat != null ? `${Number(lv.lat).toFixed(6)}, ${Number(lv.lon).toFixed(6)}` : "—"]],
       cont: { C: lv.qtd_c || 0, CI: lv.qtd_ci || 0, NC: lv.qtd_nc || 0, NA: lv.qtd_na || 0 }, conf: pct,
-      total: (lv.respostas || []).length, grupos: [...mapa.values()].sort((a, b) => a.n - b.n), obs: lv.obs };
+      total: (lv.respostas || []).length, grupos: [...mapa.values()].sort((a, b) => a.n - b.n), obs: lv.obs,
+      base: lv.base_lv_id ? "LVI anterior do local" : null,
+      verificacoes: await Promise.all((lv.verificacoes || []).map(async (v) => ({ item: v.item, codigo: v.codigo, descricao: v.descricao, status: v.status,
+        prazo: br(v.prazo_anterior), situacao: v.situacao, texto: v.texto, fotos: await imgs(v.anexos) }))) };
   }
 
   window.LVWord = { gerar, carregarImg, carregarScript, dadosDoBanco, LIB_DOCX };

@@ -111,6 +111,19 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
 - **Desvio avulso depois de finalizado**: continua editável no aparelho. Qualquer alteração fica marcada como **"⚠ Alterações ainda não enviadas"** até você tocar em *Finalizar* de novo (gera o PDF e envia) ou em *Enviar ao banco*. Pode ser finalizado sem apontamentos, e aí o PDF registra que nenhum desvio foi identificado.
 - **Tela de início**: avisa se há LV ou inspeção avulsa concluída neste aparelho que ainda não foi enviada ao banco.
 
+## Novidades da Rev7
+
+- **“Outros?” com C:** ao marcar C em qualquer pergunta “Outros?”, abre o campo obrigatório “O que estava conforme” e a opção de anexar fotos. Sai no PDF e no Word como “Item conforme”, em verde. Não gera OBS.
+- **“OBS avulsa” passou a se chamar “Registro avulso · SST”** em todas as telas (o código continua com a sigla AVU).
+- **Registro avulso — OBS ou registro de ação:** em cada apontamento, “Recomendação de correção”, “Criticidade” e “Prazo” ficaram opcionais (“se for OBS”). Com recomendação, o apontamento é **OBS** (criticidade e prazo passam a ser obrigatórios e ele segue para a executora). Sem recomendação, é um **registro de ação em campo**: nasce com situação “Registro”, não entra em OBS em aberto, indicadores, gráficos nem recorrência. No painel, aparece em “Tipo → Registros de ação” e em “Ver OBS” da inspeção.
+- **Reinspeção:** botão “🔁 Reinspecionar” em cada LVI do painel. Ao escolher na LVI nova um Local que já teve LVI, o app também oferece fazer como reinspeção.
+  - O cabeçalho vem da LVI anterior (data, hora e GPS novos). As respostas anteriores aparecem em **cinza** e só contam depois de confirmadas (“Manter”, por pergunta, ou “Manter as respostas C/NA deste tema”). Nas NC e CI o texto anterior aparece como referência (“usar o texto anterior”) e as fotos precisam ser novas.
+  - **Todas as OBS em aberto do mesmo local** (de LVIs e de registros avulsos) aparecem para verificar: ✅ Regularizada (encerra a OBS com a foto da verificação), ⚠️ Persiste ou 🔶 Parcial (a mesma OBS continua aberta, sem duplicar; pode ganhar nova criticidade e novo prazo). Texto e foto são obrigatórios.
+  - A pergunta acompanha a verificação: Persiste/Parcial → NC “OBS mantida” (não cria OBS nova); Regularizada → C.
+  - NC de novo num item cuja OBS já tinha sido encerrada → OBS nova marcada como **Reincidente**.
+  - Na tela, no PDF e no Word, a verificação de cada OBS aparece **junto da respectiva pergunta**; só as OBS de registros avulsos (que não têm pergunta) ficam num quadro antes dos temas. No painel, a OBS mostra “🔎 Verificada em campo” e o histórico registra a verificação; a LVI mostra “🔁 Reinspeção da #…”.
+- Banco: script `supabase/rev7.sql` (também no fim do `schema.sql`).
+
 ## Novidades da Rev6
 
 - **Numeração reiniciada:** a LVI de teste #038 e a OBS dela foram apagadas; a próxima LVI é a **#033**.

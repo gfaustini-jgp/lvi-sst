@@ -66,6 +66,10 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
 .actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .hist{font-size:13px;color:var(--mut)}
 @media (max-width:560px){header.top .logo{display:none}header.top .rev{font-size:10px;padding:0 5px}header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}header.top .saved{font-size:11px;max-width:84px;white-space:normal;line-height:1.2}}
+.chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:8px}
+.chip.obs{background:#fde2e1;color:#a11}.chip.ra{background:#e5ebff;color:#2f4ac0}
+.ap.ra{border-left-color:#3b5bdb !important}
+.tipoap{margin:6px 0 2px}
 </style>
 <style>
 .ap{background:var(--card);border-radius:10px;margin-bottom:10px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06);border-left:3px solid var(--nc)}
@@ -86,7 +90,7 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
 </style>
 </head>
 <body>
-<header class="top"><a class="home" href="index.html" onclick="try{salvar()}catch(e){}" title="Início">Início</a><span class="logo">JGP</span><h1>OBS avulsa · SST</h1><span class="rev" title="Revisão do app">Rev. 6</span><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><a class="home" href="index.html" onclick="try{salvar()}catch(e){}" title="Início">Início</a><span class="logo">JGP</span><h1>Registro avulso · SST</h1><span class="rev" title="Revisão do app">Rev. 7</span><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
 <div class="faixateste" id="faixaTeste" hidden>MODO TESTE · não conta na numeração · apague depois no Painel</div>
 <main id="app">
   <div class="banner" id="concl" hidden></div>
@@ -124,12 +128,12 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
   <section class="card">
     <h2>Observações gerais</h2>
     <textarea id="h_obs" placeholder="Opcional"></textarea>
-    <p class="hint">O preenchimento fica salvo neste aparelho na hora e aparece na tela inicial em “Meus rascunhos de OBS avulsa” (só para você). Rascunhos são eliminados automaticamente 3 dias depois da última alteração. Para recomeçar, use “Limpar” abaixo.</p>
+    <p class="hint">O preenchimento fica salvo neste aparelho na hora e aparece na tela inicial em “Meus rascunhos de registro avulso” (só para você). Rascunhos são eliminados automaticamente 3 dias depois da última alteração. Para recomeçar, use “Limpar” abaixo.</p>
     <button class="btn sec sm" id="btnLimpar" type="button">Limpar esta inspeção</button>
   </section>
 </main>
 <footer class="bar">
-  <div class="st"><b id="stResp">0</b> apontamentos · <span id="stCrit"></span></div>
+  <div class="st"><b id="stResp">0</b> apontamentos · <span id="stTipos"></span> · <span id="stCrit"></span></div>
   <button class="btn sec" id="btnRascunho" type="button">Salvar rascunho</button>
   <button class="btn" id="btnFinalizar" type="button">Finalizar</button>
 </footer>
@@ -138,7 +142,7 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
 <div class="login" id="login" hidden>
   <form class="lbox" id="loginForm">
     <span class="logo">JGP</span>
-    <h2>OBS avulsa · Entrar</h2>
+    <h2>Registro avulso · Entrar</h2>
     <label class="f">E-mail<input id="lEmail" type="email" autocomplete="username" required></label>
     <label class="f">Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>
     <button class="btn" type="submit" id="lBtn">Entrar</button>
@@ -651,13 +655,13 @@ let FOTOS_A_APAGAR = [], AVISO_NOVA = "";
       }
     }
   } else if (q.get("nova") === "1" && !q.get("editar")) {
-    // "Registrar OBS avulsa" na tela inicial (avulso.html?nova=1): abre direto uma inspeção nova
+    // "Registro avulso" na tela inicial (avulso.html?nova=1): abre direto uma inspeção nova
     history.replaceState(null, "", location.pathname);
     if (S.final) {
       if (S.final.sync?.ok) { FOTOS_A_APAGAR = fotosIA(S); S = novoEstado(); ls.set(STORE_KEY, S); }
-      else AVISO_NOVA = "A inspeção anterior ainda não foi enviada ao banco (ou tem alterações não enviadas). Ela aparece abaixo e será enviada assim que houver internet; depois disso, toque em “Registrar outra OBS avulsa”.";
+      else AVISO_NOVA = "A inspeção anterior ainda não foi enviada ao banco (ou tem alterações não enviadas). Ela aparece abaixo e será enviada assim que houver internet; depois disso, toque em “Fazer outro registro avulso”.";
     } else {
-      if (guardarAtualIA()) AVISO_NOVA = "A OBS avulsa que estava em andamento foi guardada em “Meus rascunhos”, na tela inicial (eliminada em 3 dias se não for retomada).";
+      if (guardarAtualIA()) AVISO_NOVA = "O registro avulso que estava em andamento foi guardada em “Meus rascunhos”, na tela inicial (eliminada em 3 dias se não for retomada).";
       S = novoEstado(); ls.set(STORE_KEY, S);
     }
   }
@@ -679,16 +683,20 @@ function salvar(){
 function dataBR(iso){ if (!iso) return ""; const [y,m,d] = iso.split("-"); return `${d}/${m}/${y}`; }
 function somaDias(iso, dias){ const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + Number(dias)); return d.toISOString().slice(0,10); }
 function temaDe(a){ return a.tema === "Outros" ? (a.tema_outro || "").trim() : a.tema; }
+/* Rev7: com recomendação de correção o apontamento é OBS (segue para a executora);
+   sem recomendação é um registro de ação em campo (nasce encerrado, não gera pendência). */
+const eObs = (a) => !!a.sug?.trim();
 function faltando(a){
   const f = [];
   if (!a.tema) f.push("tema"); else if (a.tema === "Outros" && !a.tema_outro?.trim()) f.push("qual tema");
   if (!a.desc?.trim()) f.push("descrição");
-  if (!a.sug?.trim()) f.push("recomendação de correção");
-  if (!a.grav) f.push("criticidade");
-  if (a.prazo === "" || a.prazo == null || !(Number(a.prazo) >= 0)) f.push("prazo");
+  if (eObs(a)) {
+    if (!a.grav) f.push("criticidade");
+    if (a.prazo === "" || a.prazo == null || !(Number(a.prazo) >= 0)) f.push("prazo");
+  }
   return f;
 }
-function contagens(){ const c = { "Baixa":0, "Média":0, "Alta":0, "Crítica":0 }; S.a.forEach((a) => { if (c[a.grav] != null) c[a.grav]++; }); return c; }
+function contagens(){ const c = { "Baixa":0, "Média":0, "Alta":0, "Crítica":0 }; S.a.forEach((a) => { if (eObs(a) && c[a.grav] != null) c[a.grav]++; }); return c; }
 
 /* ---------- cabeçalho ---------- */
 function opt(sel, items, val){ sel.innerHTML = items.map(([v,l]) => `<option value="${esc(v)}"${v===val?" selected":""}>${esc(l)}</option>`).join(""); }
@@ -789,19 +797,20 @@ function txtLimite(prazo){ if (prazo === "" || prazo == null || !S.h.data) retur
 /* ---------- apontamentos ---------- */
 function montarApontamentos(){
   const w = $("#aps");
-  if (!S.a.length) { w.innerHTML = '<div class="empty">Nenhum apontamento. Use “Novo apontamento” para registrar uma OBS.</div>'; return; }
+  if (!S.a.length) { w.innerHTML = '<div class="empty">Nenhum apontamento. Use “Novo apontamento” para registrar uma OBS ou uma ação em campo.</div>'; return; }
   w.innerHTML = S.a.map((a, i) => {
     const lim = txtLimite(a.prazo);
     return `<div class="ap" data-i="${i}">
-      <div class="hd"><b>Apontamento ${String(i+1).padStart(2,"0")}</b><span class="miss"></span></div>
+      <div class="hd"><b>Apontamento ${String(i+1).padStart(2,"0")}</b><span class="chip" data-chip></span><span class="miss"></span></div>
       <label class="f">Tema <span class="req">*</span><select data-c="tema"><option value="">Selecione</option>${TEMAS.map((t) => `<option${t===a.tema?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
       <label class="f" data-w="tema_outro"${a.tema === "Outros" ? "" : " hidden"}>Qual tema? <span class="req">*</span><input data-c="tema_outro" value="${esc(a.tema_outro)}"></label>
       <label class="f">Descrição <span class="req">*</span><textarea data-c="desc">${esc(a.desc)}</textarea></label>
-      <label class="f">Recomendação de correção <span class="req">*</span><textarea data-c="sug">${esc(a.sug)}</textarea></label>
+      <label class="f">Recomendação de correção <span class="hint">(se for OBS)</span><textarea data-c="sug">${esc(a.sug)}</textarea></label>
       <div class="row2">
-        <label class="f">Criticidade <span class="req">*</span><select data-c="grav"><option value="">Selecione</option>${GRAV.map((g) => `<option${g===a.grav?" selected":""}>${g}</option>`).join("")}</select></label>
-        <label class="f">Prazo (dias) <span class="req">*</span><input data-c="prazo" type="number" min="0" inputmode="numeric" value="${esc(a.prazo ?? "")}"><span class="hint" data-lim>${lim}</span></label>
+        <label class="f">Criticidade <span class="hint">(obrigatória se for OBS)</span><select data-c="grav"><option value="">Selecione</option>${GRAV.map((g) => `<option${g===a.grav?" selected":""}>${g}</option>`).join("")}</select></label>
+        <label class="f">Prazo (dias) <span class="hint">(obrigatório se for OBS)</span><input data-c="prazo" type="number" min="0" inputmode="numeric" value="${esc(a.prazo ?? "")}"><span class="hint" data-lim>${lim}</span></label>
       </div>
+      <p class="hint tipoap" data-tipo></p>
       <label class="f">Fotos <span class="hint">(opcional)</span></label>
       <div class="photos" data-fotos></div>
       <div style="text-align:right;margin-top:10px"><button class="btn sec sm" type="button" data-rm>Excluir apontamento</button></div>
@@ -827,7 +836,13 @@ function ligarAp(el, i){
   marcarFalta(el, a); renderFotos(el, a);
 }
 function marcarFalta(el, a){
-  const f = faltando(a); const m = el.querySelector(".hd span");
+  const ob = eObs(a), chip = el.querySelector("[data-chip]");
+  chip.className = "chip " + (ob ? "obs" : "ra"); chip.textContent = ob ? "OBS" : "Registro de ação";
+  el.querySelector("[data-tipo]").textContent = ob
+    ? "Com recomendação de correção: este apontamento é uma OBS e segue para a executora, com criticidade e prazo."
+    : "Sem recomendação de correção: fica como registro de ação em campo (nasce encerrado, sem pendência). Preencha a recomendação se for OBS.";
+  el.classList.toggle("ra", !ob);
+  const f = faltando(a); const m = el.querySelector(".hd span.miss, .hd span.ok");
   m.className = f.length ? "miss" : "ok"; m.textContent = f.length ? "Falta: " + f.join(", ") : "Completo";
 }
 async function renderFotos(el, a){
@@ -870,7 +885,9 @@ function comprimir(file, max = 1280, q = 0.72){
 }
 function atualizarBarra(){
   const c = contagens();
+  const nObs = S.a.filter(eObs).length, nRa = S.a.length - nObs;
   $("#stResp").textContent = S.a.length;
+  if ($("#stTipos")) $("#stTipos").textContent = S.a.length ? `${nObs} OBS · ${nRa} registro${nRa === 1 ? "" : "s"} de ação` : "";
   $("#stCrit").textContent = S.a.length ? GRAV.slice().reverse().filter((g) => c[g]).map((g) => `${g} ${c[g]}`).join(" · ") : "";
 }
 
@@ -891,8 +908,8 @@ function ordemDoDia(){
   const h = (ls.get(HIST_KEY) || []).filter(eAvulsa);
   return h.filter((x) => x.data === S.h.data && x.projeto === "SP-123").length + 1;
 }
-/* Código da OBS avulsa: #001_SP-123-AVU-SST-26.11.26_Pavimentação
-   #NNN = sequência própria das OBS avulsas (começa em #001, separada da numeração das LVs) · AVU = avulsa · AA.MM.DD · _Atividade */
+/* Código do registro avulso: #001_SP-123-AVU-SST-26.11.26_Pavimentação
+   #NNN = sequência própria dos registros avulsos (começa em #001, separada da numeração das LVs) · AVU = avulsa · AA.MM.DD · _Atividade */
 const NUMERO_INICIAL = 1;
 function proximoNumeroLocal(){ const h = (ls.get(HIST_KEY) || []).filter(eAvulsa); return Math.max(NUMERO_INICIAL - 1, ...h.map((x) => Number(x.num) || 0)) + 1; }
 function atividadeCod(){ return (valorAtividade() || "").trim().replace(/[\\/:*?"<>|#]+/g, "").replace(/\s+/g, "_"); }
@@ -905,9 +922,9 @@ function abrirFinalizar(){
     ${errs.length ? `<p><b>Antes de finalizar, complete:</b></p><ul class="errs">${errs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <div class="actions"><button class="btn sec" id="mFechar" type="button">Voltar ao preenchimento</button></div>`
     : `${S.a.length ? "" : '<p class="hint">Inspeção sem apontamentos: o PDF registrará que nenhuma OBS foi identificada.</p>'}
-      <label class="f">Número da OBS avulsa (#)<input id="mNum" type="number" min="1" inputmode="numeric" value="${S.final?.num || proximoNumeroLocal()}"></label>
+      <label class="f">Número do registro avulso (#)<input id="mNum" type="number" min="1" inputmode="numeric" value="${S.final?.num || proximoNumeroLocal()}"></label>
       <label class="f" hidden>Ordem da inspeção no dia (n)<input id="mOrdem" type="number" min="1" inputmode="numeric" value="${S.final?.n || ordemDoDia()}"></label>
-      <p class="hint" id="mHintOrdem">As OBS avulsas têm numeração própria (#001, #002…), separada das LVs. Sem internet, confira o último número usado.</p>
+      <p class="hint" id="mHintOrdem">Os registros avulsos têm numeração própria (#001, #002…), separada das LVs. Sem internet, confira o último número usado.</p>
       <p>Código: <span class="code" id="mCodigo"></span></p>
       <div class="actions">
         <button class="btn" id="mGerar" type="button">Gerar PDF e compartilhar</button>
@@ -925,7 +942,7 @@ function abrirFinalizar(){
       sb.rpc("proxima_numero", { p_teste: MODO_TESTE, p_tipo: "IA" }).then(({ data }) => {
         if (!data || !document.body.contains(num)) return;
         if (data !== (Number(num.value) || 0)) { num.value = data; upd(); }
-        $("#mHintOrdem").textContent = "Número sugerido pelo banco de dados (próxima OBS avulsa, considerando todos os inspetores).";
+        $("#mHintOrdem").textContent = "Número sugerido pelo banco de dados (próximo registro avulso, considerando todos os inspetores).";
       }).catch(() => {});
     }
     $("#mGerar").onclick = () => gerarECompartilhar(Math.max(1, Number(ordem.value) || 1), Math.max(1, Number(num.value) || 1));
@@ -963,7 +980,7 @@ async function gerarECompartilhar(n, num){
     msg.innerHTML = base + (env.ok ? " <b style='color:var(--c)'>✓ Registrada no banco de dados.</b>" : ` <b style='color:var(--nc)'>⚠ Não enviada ao banco: ${esc(env.msg)}</b> Use “Enviar ao banco” na faixa do topo.`);
     const acts = btn.parentElement;
     if (!$("#mNova")) {
-      acts.insertAdjacentHTML("beforeend", `<button class="btn sec" id="mNova" type="button">Registrar outra OBS avulsa</button><button class="btn sec" id="mBaixar" type="button">Baixar o PDF de novo</button>`);
+      acts.insertAdjacentHTML("beforeend", `<button class="btn sec" id="mNova" type="button">Fazer outro registro avulso</button><button class="btn sec" id="mBaixar" type="button">Baixar o PDF de novo</button>`);
       $("#mBaixar").onclick = () => baixar(blob, nome);
       $("#mNova").onclick = novaLV;
     }
@@ -979,7 +996,7 @@ function baixar(blob, nome){
 
 /* Volta ao painel. Se a OBS já está no banco, limpa o aparelho para a próxima começar em branco. */
 async function voltarPainel(){
-  if (S.final && !S.final.sync?.ok && !confirm("Esta OBS ainda NÃO foi enviada ao banco de dados. Ela continua salva neste aparelho e pode ser enviada depois, abrindo “OBS avulsa” de novo. Voltar ao painel mesmo assim?")) return;
+  if (S.final && !S.final.sync?.ok && !confirm("Este registro ainda NÃO foi enviado ao banco de dados. Ele continua salvo neste aparelho e pode ser enviado depois, abrindo “Registro avulso” de novo. Voltar ao painel mesmo assim?")) return;
   if (S.final?.sync?.ok) { for (const a of S.a) for (const id of a.fotos || []) await fotoDel(id); S = novoEstado(); ls.set(STORE_KEY, S); }
   location.href = "index.html?v=" + Date.now();
 }
@@ -1004,7 +1021,7 @@ function mostrarSituacao(){
     : `<span class="sync pend">⚠ ${sy?.alterada ? "Alterações ainda não enviadas ao banco" : "Ainda não enviada ao banco de dados"}${sy?.erro && !sy?.alterada ? ": " + esc(sy.erro) : ""}</span>`;
   b.innerHTML = `<b>Inspeção finalizada</b><span class="code">${esc(S.final.codigo)}</span>${st}
     <span class="hint">Pode continuar editando. Para atualizar o PDF e o banco, use “Finalizar” de novo${sy?.ok ? "" : " ou “Enviar ao banco”"}.</span>
-    <div class="actions">${sy?.ok ? "" : '<button class="btn sm" type="button" id="cEnviar">Enviar ao banco</button>'}<button class="btn sm" type="button" id="cPainel">Voltar ao painel</button><button class="btn sec sm" type="button" id="cNova">Registrar outra OBS avulsa</button></div>`;
+    <div class="actions">${sy?.ok ? "" : '<button class="btn sm" type="button" id="cEnviar">Enviar ao banco</button>'}<button class="btn sm" type="button" id="cPainel">Voltar ao painel</button><button class="btn sec sm" type="button" id="cNova">Fazer outro registro avulso</button></div>`;
   $("#cNova").onclick = novaLV; $("#cPainel").onclick = voltarPainel;
   if ($("#cEnviar")) $("#cEnviar").onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = "Enviando…";
@@ -1095,28 +1112,28 @@ function montarPayload(pdfPath, caminho){
   const num = (v) => (v === "" || v == null || isNaN(Number(v))) ? null : Number(v);
   const aps = S.a.map((a, i) => {
     const n = String(i + 1).padStart(2, "0"); const gi = MODEL.grupos.findIndex((g) => g[0] === a.tema);
-    return { numero: i + 1, uid: a.uid, tema: temaDe(a), tema_lista: a.tema, descricao: a.desc || null, sugestao: a.sug || null,
+    return { numero: i + 1, uid: a.uid, tipo: eObs(a) ? "OBS" : "Registro de ação", tema: temaDe(a), tema_lista: a.tema, descricao: a.desc || null, sugestao: a.sug?.trim() || null,
       gravidade: a.grav || null, prazo_dias: num(a.prazo), fotos: (a.fotos || []).map((id) => caminho[id]).filter(Boolean),
       _codigo: `${S.final.codigo}-A${n}`, _grupo_num: gi >= 0 ? gi + 1 : null };
   });
   const ncs = aps.map((x) => ({
-    item: x.uid, tipo: "NC", codigo: x._codigo, grupo_num: x._grupo_num, grupo: x.tema, pergunta: null,
-    descricao: x.descricao, sugestao: x.sugestao, gravidade: x.gravidade, prazo_dias: x.prazo_dias,
-    prazo_limite: x.prazo_dias != null ? somaDias(S.h.data, x.prazo_dias) : null, fotos: x.fotos, fotos_correcao: [] }));
+    item: x.uid, tipo: x.sugestao ? "NC" : "RA", codigo: x._codigo, grupo_num: x._grupo_num, grupo: x.tema, pergunta: null,
+    descricao: x.descricao, sugestao: x.sugestao, gravidade: x.sugestao ? x.gravidade : null, prazo_dias: x.sugestao ? x.prazo_dias : null,
+    prazo_limite: x.sugestao && x.prazo_dias != null ? somaDias(S.h.data, x.prazo_dias) : null, fotos: x.fotos, fotos_correcao: [] }));
   return {
     id: S.id, tipo: "IA", teste: MODO_TESTE, codigo: S.final.codigo, numero: S.final.num, ordem: S.final.n, modelo: "Inspeção aberta",
     projeto_id: S.h.projeto, projeto: nomeProjeto(), executora: S.h.executora,
     atividade: valorAtividade(), local: valorPonto(), km: S.h.km || null, encarregado: S.h.resp || null,
     data: S.h.data, hora: S.h.hora || null, inspetor: S.h.inspetor,
     lat: S.h.lat, lon: S.h.lon, gps_fonte: S.h.gpsFonte || null, obs: S.h.obs || null,
-    qtd_c: 0, qtd_ci: 0, qtd_nc: S.a.length, qtd_na: 0, conformidade: null,
+    qtd_c: 0, qtd_ci: S.a.filter((a) => !eObs(a)).length, qtd_nc: S.a.filter(eObs).length, qtd_na: 0, conformidade: null,   // qtd_nc = OBS · qtd_ci = registros de ação
     respostas: aps.map(({ _codigo, _grupo_num, ...r }) => ({ ...r, codigo: _codigo })),
     ncs, pdf_path: pdfPath, concluida_em: S.final.em };
 }
 function msgErro(e){
   const m = e?.message || String(e);
-  if (/_numero_(key|real|teste)/i.test(m)) return "já existe no banco outra OBS avulsa com este número (#). Finalize de novo com o número seguinte.";
-  if (e?.code === "23505" || /duplicate key|_codigo_key/i.test(m)) return "já existe no banco outra OBS avulsa com este código. Finalize de novo com o número seguinte.";
+  if (/_numero_(key|real|teste)/i.test(m)) return "já existe no banco outro registro avulso com este número (#). Finalize de novo com o número seguinte.";
+  if (e?.code === "23505" || /duplicate key|_codigo_key/i.test(m)) return "já existe no banco outro registro avulso com este código. Finalize de novo com o número seguinte.";
   if (/LV_BLOQUEADA/.test(m)) return "esta inspeção é de outro inspetor; só o autor ou o administrador podem alterá-la.";
   if (/row-level security|permission denied|not authorized|unauthorized/i.test(m)) return "seu usuário não tem permissão para enviar (confira o papel no cadastro).";
   if (/failed to fetch|network|load failed/i.test(m)) return "sem internet. Será enviada quando a conexão voltar.";
@@ -1269,25 +1286,28 @@ async function gerarPDF(codigo){
     const temFoto = fotos.length > 0;
     const fx = M + 3, fw = 48, fh = 36;
     const tx = temFoto ? fx + fw + 5 : M + 4; const tw = W - M - 3 - tx;
-    const blocos = [["DESCRIÇÃO", a.desc], ["RECOMENDAÇÃO DE CORREÇÃO", a.sug]].map(([r, t]) => [r, linhas(t, tw, 8.5)]);
-    const th = 10 + blocos.reduce((s, [, l]) => s + 3.5 + l.length * LH(8.5) + 1, 0) + 7;
+    const ob = eObs(a);
+    const blocos = (ob ? [["DESCRIÇÃO", a.desc], ["RECOMENDAÇÃO DE CORREÇÃO", a.sug]] : [["DESCRIÇÃO DA AÇÃO EM CAMPO", a.desc]]).map(([r, t]) => [r, linhas(t, tw, 8.5)]);
+    const th = 10 + blocos.reduce((s, [, l]) => s + 3.5 + l.length * LH(8.5) + 1, 0) + (ob ? 7 : 2);
     const extras = fotos.slice(1);
     const extraRows = Math.ceil(extras.length / 3);
     const hCard = Math.max(th, temFoto ? fh + 8 : 0) + extraRows * (fh + 6) + 3;
     garante(hCard + 2);
     const y0 = y + 1.5;
     pdf.setDrawColor(221,221,224); pdf.setLineWidth(0.25); pdf.rect(M, y0, CW, hCard);
-    pdf.setFillColor(198,40,40); pdf.rect(M, y0, 1.2, hCard, "F");
+    pdf.setFillColor(...(ob ? [198,40,40] : [59,91,219])); pdf.rect(M, y0, 1.2, hCard, "F");
     const num = String(i+1).padStart(2,"0");
     if (temFoto) await fotoBox(fotos[0], fx, y0 + 3, fw, fh, `Foto ${num}-A`);
     let yy = y0 + 5.5;
-    font(9.5, "bold"); const tt = `Apontamento ${num}`; pdf.text(tt, tx, yy); const ttw = pdf.getTextWidth(tt);
+    font(9.5, "bold"); const tt = `${ob ? "OBS" : "Registro de ação"} · Apontamento ${num}`; pdf.text(tt, tx, yy); const ttw = pdf.getTextWidth(tt);
     font(8, "normal", [110,110,115]); pdf.text(linhas("· " + temaDe(a), tw - ttw - 4, 8)[0] || "", tx + ttw + 2, yy);
     yy += 4.5;
     for (const [rot, l] of blocos) { font(6.5, "bold", [140,140,145]); pdf.text(rot, tx, yy); yy += 3.5; font(8.5); pdf.text(l, tx, yy); yy += l.length * LH(8.5) + 1; }
+    if (ob) {
     const gc = gcorDe(a.grav); font(8.5, "bold"); const gt = `Criticidade: ${a.grav}`; const gw = pdf.getTextWidth(gt) + 4;
     pdf.setFillColor(...gc[0]); pdf.roundedRect(tx, yy - 1, gw, 5, 0.8, 0.8, "F"); font(8.5, "bold", gc[1]); pdf.text(gt, tx + 2, yy + 2.6);
     font(8.5, "bold"); pdf.text(Number(a.prazo) === 0 ? `Prazo: mesmo dia · ${dataBR(S.h.data)}` : `Prazo: ${a.prazo} dia${Number(a.prazo) === 1 ? "" : "s"} · até ${dataBR(somaDias(S.h.data, a.prazo))}`, tx + gw + 4, yy + 2.6);
+    } else { font(8, "normal", [59,91,219]); pdf.text("Registro de ação em campo · sem pendência", tx, yy + 2.6); }
     if (extras.length) {
       let ey = y0 + Math.max(th, fh + 8);
       for (let k = 0; k < extras.length; k++) {
@@ -1332,7 +1352,7 @@ $("#btnRascunho").addEventListener("click", () => {
   salvar();
   const sh = $("#sheet");
   sh.innerHTML = `<h3>Rascunho salvo</h3>
-    <p>Salvo às ${agoraHM()} neste aparelho. Ele aparece na tela inicial, em “Meus rascunhos de OBS avulsa”, visível só para você. <b>Rascunhos são eliminados automaticamente 3 dias depois da última alteração.</b></p>
+    <p>Salvo às ${agoraHM()} neste aparelho. Ele aparece na tela inicial, em “Meus rascunhos de registro avulso”, visível só para você. <b>Rascunhos são eliminados automaticamente 3 dias depois da última alteração.</b></p>
     <div class="actions">
       <button class="btn" type="button" data-irinicio>Voltar à tela inicial</button>
       <button class="btn sec" id="rCont" type="button">Continuar preenchendo</button>

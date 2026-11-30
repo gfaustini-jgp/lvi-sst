@@ -50,6 +50,7 @@ textarea{min-height:70px;resize:vertical}
 .seg button.on[data-v=CI]{background:#d99a00;border-color:#d99a00;color:#fff}
 .det{margin-top:10px;padding:10px;border-radius:8px;border-left:3px solid var(--nc);background:#fff8f8}
 .det.ci{border-left-color:#d99a00;background:#fffbef}
+.det.ok{border-left-color:#1b7f3b;background:#f2faf4}
 .det .miss{font-size:12px;color:var(--nc);margin-bottom:6px}
 .photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .ph{position:relative;width:84px;height:84px;border-radius:6px;overflow:hidden;background:#ddd}
@@ -104,11 +105,26 @@ main{padding-bottom:40px}
 .lote-it em{font-style:normal;font-size:12px;color:var(--nc)}.lote-it em.ok{color:var(--c)}
 .lote-it.inc{opacity:.7;cursor:default}
 .lote-prog{font-size:13px;display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.vbox{border:1px solid #e0b56a;background:#fffaf0;border-radius:10px;padding:10px 12px;margin:8px 0}
+.vbox.regularizada{border-color:#9fd3ae;background:#f2faf4}.vbox.persiste{border-color:#f0a8a8;background:#fff6f6}.vbox.parcial{border-color:#e8c46a;background:#fffbef}
+.vbox .vt{font-size:13px}.vbox .vq{font-size:12px;color:var(--mut);margin-top:2px}.vbox .vd{font-size:13px;color:#55555a;margin:6px 0;font-style:italic}
+.vseg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.vseg button{flex:1;min-width:110px}
+.vseg button[data-vs="regularizada"].on{background:#1b7f3b;border-color:#1b7f3b;color:#fff}
+.vseg button[data-vs="persiste"].on{background:#c62828;border-color:#c62828;color:#fff}
+.vseg button[data-vs="parcial"].on{background:#d99a00;border-color:#d99a00;color:#fff}
+.ghost{margin-top:6px;font-size:12.5px;color:#8c8c91;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ghost b{color:#6e6e73}.seg button.fant{border:1.5px dashed #9a9aa0;color:#9a9aa0}
+.seg button:disabled{opacity:.55}
+.manterg{display:block;width:100%;margin:6px 0 8px}
+.ghtxt{color:#9a9aa0;font-weight:600}
+.lnk{background:none;border:0;color:#2f6fd6;text-decoration:underline;font-size:12px;padding:0 0 0 8px;cursor:pointer}
+textarea::placeholder,input::placeholder{color:#a5a5aa;font-style:italic}
+#reinspCard h3.sub{font-size:14px;margin:12px 0 4px}
 </style>
 </head>
 <body>
 <div class="topbar">
-<header class="top"><a class="home" href="index.html" onclick="try{salvar()}catch(e){}" title="Início">Início</a><span class="logo">JGP</span><h1>LV SST · <span id="hdrModelo"></span></h1><span class="rev" title="Revisão do app">Rev. 6</span><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><a class="home" href="index.html" onclick="try{salvar()}catch(e){}" title="Início">Início</a><span class="logo">JGP</span><h1>LV SST · <span id="hdrModelo"></span></h1><span class="rev" title="Revisão do app">Rev. 7</span><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
 <div class="faixateste" id="faixaTeste" hidden>MODO TESTE · não conta na numeração · apague depois no Painel</div>
 <div class="acts">
   <div class="st"><b id="stResp">0/0</b> respondidas · Conformidade <b id="stPct">—</b></div>
@@ -160,6 +176,7 @@ main{padding-bottom:40px}
     </div>
     <p class="hint" style="margin:8px 0 0">Todas as perguntas começam como NA: marque só o que se aplica. Conformidade = (C + 0,5 × CI) ÷ (C + CI + NC) × 100; itens NA não entram no cálculo.</p>
   </section>
+  <section class="card" id="reinspCard" hidden></section>
   <div id="grupos"></div>
   <section class="card" id="obsCard">
     <h2>Observações gerais</h2>
@@ -714,6 +731,7 @@ let FOTOS_A_APAGAR = [], AVISO_NOVA = "";
    Rascunhos e LVs abertas no modelo anterior são ajustados aqui, sem perder respostas. */
 function migrarModelo(st){
   if (!st?.r) return st;
+  if (st.g) { MODEL.grupos.forEach(([, qs], gi) => qs.forEach((_, qi) => { const k = `${gi + 1}.${qi + 1}`; if (!st.r[k]) st.r[k] = {}; })); return st; }   // reinspeção: começa sem respostas
   const desloca = (g, n) => { const novo = `${g}.${n + 1}`; if (!(novo in st.r)) { st.r[novo] = st.r[`${g}.${n}`] || { v: "NA" }; st.r[`${g}.${n}`] = { v: "NA" }; } };
   desloca(2, 3); desloca(9, 3);
   MODEL.grupos.forEach(([, qs], gi) => qs.forEach((_, qi) => { const k = `${gi + 1}.${qi + 1}`; if (!st.r[k]) st.r[k] = { v: "NA" }; }));
@@ -740,6 +758,9 @@ try { navigator.storage?.persist?.(); } catch {}
 const ITENS = [];
 MODEL.grupos.forEach(([g, qs], gi) => qs.forEach((t, qi) => ITENS.push({ k: (gi+1) + "." + (qi+1), g: gi, grupo: g, t })));
 function resp(k){ return S.r[k] || (S.r[k] = {}); }
+// Rev7: as perguntas "Outros?" respondidas com C pedem a descrição do que estava conforme (foto opcional)
+const OUTROS = new Set(ITENS.filter((i) => /^outros/i.test(i.t.trim())).map((i) => i.k));
+const okOutros = (k, r) => r?.v === "C" && OUTROS.has(k);
 
 function contagens(){
   const c = { C:0, NC:0, NA:0, CI:0 };
@@ -753,12 +774,14 @@ function somaDias(iso, dias){ const d = new Date(iso + "T12:00:00"); d.setDate(d
 
 function faltando(k){
   const r = S.r[k] || {}; const f = [];
+  if (r.mantida) return f;   // reinspeção: OBS anterior mantida (a verificação tem a própria checagem)
   if (r.v === "NC") {
     if (!r.desc?.trim()) f.push("descrição");
     if (!r.sug?.trim()) f.push("sugestão de correção");
     if (!r.grav) f.push("gravidade");
     if (!(Number(r.prazo) >= 0) || r.prazo === "" || r.prazo == null) f.push("prazo");
   }
+  if (okOutros(k, r) && !r.desc?.trim()) f.push("descrição do que estava conforme");
   if (r.v === "CI") {
     if (!r.desc?.trim()) f.push("descrição");
     if (!r.acoes?.trim()) f.push("ações corretivas");
@@ -782,6 +805,8 @@ function montarCabecalho(){
   $("#h_projeto").addEventListener("change", (e) => { S.h.projeto = e.target.value; S.h.ponto = ""; montarPontos(); salvar(); });
   $("#h_executora").addEventListener("change", (e) => { S.h.executora = e.target.value; salvar(); });
   $("#h_atividade").addEventListener("change", (e) => { S.h.atividade = e.target.value; toggleOutros(); salvar(); });
+  $("#h_ponto").addEventListener("change", () => setTimeout(sugerirReinspecao, 0));
+  $("#h_ponto_outro").addEventListener("change", () => setTimeout(sugerirReinspecao, 0));
   $("#h_ponto").addEventListener("change", (e) => {
     S.h.ponto = e.target.value; toggleOutros();
     const p = MODEL.pontos.find((x) => x.nome === S.h.ponto);
@@ -867,18 +892,29 @@ function montarGrupos(){
   wrap.innerHTML = MODEL.grupos.map(([g, qs], gi) => `
     <details class="grp" data-g="${gi}">
       <summary><span>${gi+1}. ${esc(g)}</span><span class="cnt" id="cnt${gi}"></span></summary>
+      <button type="button" class="btn sec sm manterg" data-manterg="${gi}" hidden></button>
       ${qs.map((t, qi) => { const k = (gi+1)+"."+(qi+1); return `
         <div class="q" id="q${k.replace(".","_")}">
           <div class="t"><span class="n">${k}</span><span>${esc(t)}</span></div>
+          <div class="vrf" id="v${k.replace(".","_")}"></div>
           <div class="seg">${["C","NC","NA","CI"].map((v) => `<button type="button" data-k="${k}" data-v="${v}">${v}</button>`).join("")}</div>
+          <div class="gh" id="g${k.replace(".","_")}"></div>
           <div class="detw" id="d${k.replace(".","_")}"></div>
         </div>`; }).join("")}
     </details>`).join("");
   wrap.addEventListener("click", (e) => {
-    const b = e.target.closest(".seg button");
+    const b = e.target.closest(".seg button[data-k]");
     if (b) { const r = resp(b.dataset.k); r.v = r.v === b.dataset.v ? undefined : b.dataset.v;
       if (r.v === "NC" && !r.grav && GRAV_SUG[b.dataset.k]) { r.grav = GRAV_SUG[b.dataset.k]; if (r.prazo === "" || r.prazo == null) r.prazo = String(PRAZO_PADRAO[r.grav]); }
       pintar(b.dataset.k); salvar(); return; }
+    const mt = e.target.closest("[data-manter]");
+    if (mt) { const k = mt.dataset.manter, g = S.g?.[k]; if (!g) return; const r = resp(k); r.v = g.v;
+      if (g.v === "NC") { if (!r.grav && g.grav) r.grav = g.grav; if ((r.prazo === "" || r.prazo == null) && r.grav in PRAZO_PADRAO) r.prazo = String(PRAZO_PADRAO[r.grav]); }
+      pintar(k); salvar(); return; }
+    const mg = e.target.closest("[data-manterg]");
+    if (mg) { const gi = Number(mg.dataset.manterg);
+      ITENS.filter((i) => i.g === gi && pendenteGhostCNA(i.k)).forEach((i) => { resp(i.k).v = S.g[i.k].v; pintar(i.k); });
+      salvar(); return; }
     const na = e.target.closest("[data-na]");
     if (na) { const gi = Number(na.dataset.na); ITENS.filter((i) => i.g === gi && !S.r[i.k]?.v).forEach((i) => { resp(i.k).v = "NA"; pintar(i.k); }); salvar(); }
   });
@@ -887,11 +923,18 @@ function montarGrupos(){
   const det = wrap.querySelector(`details[data-g="${Math.max(0, primeiroAberto)}"]`); if (det) det.open = true;
 }
 function pintar(k){
-  const r = S.r[k] || {};
-  document.querySelectorAll(`.seg button[data-k="${k}"]`).forEach((b) => b.classList.toggle("on", b.dataset.v === r.v));
-  const d = document.getElementById("d" + k.replace(".","_"));
-  if (r.v === "NC") d.innerHTML = detNC(k, r);
+  const r = S.r[k] || {}; const k_ = k.replace(".","_"); const vs = verifsDo(k);
+  document.querySelectorAll(`.seg button[data-k="${k}"]`).forEach((b) => {
+    b.classList.toggle("on", b.dataset.v === r.v); b.disabled = !!r.mantida;
+    b.classList.toggle("fant", !r.v && !vs.length && S.g?.[k]?.v === b.dataset.v);
+  });
+  const vb = document.getElementById("v" + k_); if (vb) { vb.innerHTML = vs.map(([v, i]) => htmlVerif(v, i)).join(""); ligarVerif(vb); }
+  const gb = document.getElementById("g" + k_); if (gb) gb.innerHTML = ghostHTML(k);
+  const d = document.getElementById("d" + k_);
+  if (r.mantida) d.innerHTML = `<div class="det"><b>OBS mantida (${esc(r.mantidaCod || "")}).</b> A resposta fica NC e a OBS anterior continua em aberto, com o registro desta verificação. Não é criada OBS nova.</div>`;
+  else if (r.v === "NC") d.innerHTML = detNC(k, r);
   else if (r.v === "CI") d.innerHTML = detCI(k, r);
+  else if (okOutros(k, r)) d.innerHTML = detOK(k, r);
   else d.innerHTML = "";
   ligarDet(k, d);
   renderFotos(k);
@@ -899,7 +942,10 @@ function pintar(k){
   if (mostrarFaltas) { const q = document.getElementById("q" + k.replace(".","_")); if (q) q.classList.toggle("falta", !r.v || faltando(k).length > 0); }
 }
 function campoTxt(k, campo, rot, req, val, area){
-  return `<label class="f">${rot}${req ? ' <span class="req">*</span>' : ""}${area ? `<textarea data-c="${campo}">${esc(val)}</textarea>` : `<input data-c="${campo}" value="${esc(val)}">`}</label>`;
+  const ant = S.g?.[k]?.[campo];   // reinspeção: texto da LVI anterior aparece em cinza
+  const ph = ant ? ` placeholder="${esc("Na LVI anterior: " + ant)}"` : "";
+  const cop = ant ? `<button type="button" class="lnk" data-copiar="${campo}">usar o texto anterior</button>` : "";
+  return `<label class="f">${rot}${req ? ' <span class="req">*</span>' : ""}${cop}${area ? `<textarea data-c="${campo}"${ph}>${esc(val)}</textarea>` : `<input data-c="${campo}" value="${esc(val)}"${ph}>`}</label>`;
 }
 function blocoFotos(k, campo, rot, req){
   return `<label class="f">${rot}${req ? ' <span class="req">*</span>' : ' <span class="hint">(opcional)</span>'}</label>
@@ -928,7 +974,18 @@ function detCI(k, r){
     ${blocoFotos(k,"fotos2","Foto da correção",true)}
   </div>`;
 }
+function detOK(k, r){
+  return `<div class="det ok">
+    <div class="miss"></div>
+    ${campoTxt(k,"desc","O que estava conforme",true,r.desc,true)}
+    ${blocoFotos(k,"fotos","Fotos",false)}
+  </div>`;
+}
 function ligarDet(k, d){
+  d.querySelectorAll("[data-copiar]").forEach((b) => b.addEventListener("click", (e) => {
+    e.preventDefault(); const c = b.dataset.copiar, el = d.querySelector(`[data-c="${c}"]`);
+    resp(k)[c] = el.value = S.g?.[k]?.[c] || ""; mostrarFaltando(k); salvar(); el.focus();
+  }));
   d.querySelectorAll("[data-c]").forEach((el) => {
     const ev = el.tagName === "SELECT" ? "change" : "input";
     el.addEventListener(ev, () => {
@@ -987,7 +1044,9 @@ function comprimir(file, max = 1280, q = 0.72){
 function atualizarGrupo(gi){
   const its = ITENS.filter((i) => i.g === gi);
   const resp_ = its.filter((i) => S.r[i.k]?.v).length;
-  const pend = its.some((i) => faltando(i.k).length);
+  const pend = its.some((i) => faltando(i.k).length || verifsDo(i.k).some(([v]) => faltaVerif(v).length));
+  const mg = document.querySelector(`[data-manterg="${gi}"]`);
+  if (mg) { const n = its.filter((i) => pendenteGhostCNA(i.k)).length; mg.hidden = !n; mg.textContent = `Manter as ${n} resposta${n === 1 ? "" : "s"} C/NA da LVI anterior neste tema`; }
   const el = $("#cnt" + gi); if (!el) return;
   el.textContent = `${resp_}/${its.length}${pend ? " · falta dado" : ""}`;
   el.classList.toggle("done", resp_ === its.length && !pend);
@@ -998,6 +1057,159 @@ function atualizarBarra(){
   $("#stPct").textContent = fmtPct(conformidade(c));
   $("#rC").textContent = c.C; $("#rCI").textContent = c.CI; $("#rNC").textContent = c.NC; $("#rNA").textContent = c.NA;
   $("#rPct").textContent = fmtPct(conformidade(c)); $("#resItens").textContent = `${ITENS.length} itens`;
+}
+
+/* ---------- Rev7 · Reinspeção ----------
+   S.base  = LVI usada como base · S.g = respostas da base (aparecem em cinza até o inspetor confirmar)
+   S.verif = OBS em aberto do mesmo local, para marcar Regularizada / Persiste / Parcial */
+const SIT_V = [["regularizada", "✅ Regularizada"], ["persiste", "⚠️ Persiste"], ["parcial", "🔶 Parcial"]];
+const ST_ABERTA = ["Aberta", "Em atendimento", "Encerramento solicitado", "Prorrogação solicitada"];
+let SUG_BASE = null;
+function verifsDo(k){ return (S.verif || []).map((v, i) => [v, i]).filter(([v]) => v.item === k); }
+function faltaVerif(v){
+  const f = [];
+  if (!v.situacao) f.push("situação (regularizada, persiste ou parcial)");
+  else { if (!v.texto?.trim()) f.push(v.situacao === "regularizada" ? "como foi regularizada" : "o que foi verificado"); if (!(v.fotos || []).length) f.push("foto da verificação"); }
+  return f;
+}
+function pendenteGhostCNA(k){ const g = S.g?.[k]; return !!g && !S.r[k]?.v && (g.v === "C" || g.v === "NA") && !verifsDo(k).length; }
+function ghostHTML(k){
+  const g = S.g?.[k], r = S.r[k] || {};
+  if (!g || r.v || verifsDo(k).length) return "";
+  const t = g.desc ? ` — “${esc(g.desc.length > 90 ? g.desc.slice(0, 90) + "…" : g.desc)}”` : "";
+  return `<div class="ghost">Na LVI anterior: <b>${esc(g.v)}</b>${t}<button type="button" class="btn sec sm" data-manter="${k}">Manter ${esc(g.v)}</button></div>`;
+}
+function prazoTxtV(v){ if (!v.prazo_limite) return "sem prazo"; return `prazo ${dataBR(v.prazo_limite)}${v.prazo_limite < hojeISO() ? " (vencida)" : ""}`; }
+function htmlVerif(v, i){
+  const sit = v.situacao;
+  return `<div class="vbox${sit ? " " + sit : ""}" data-vi="${i}">
+    <div class="vt">🔎 OBS em aberto · <b>${esc(v.codigo)}</b> · ${esc(v.status)} · ${prazoTxtV(v)}</div>
+    ${v.item ? "" : `<div class="vq">${esc(v.grupo || "")}${v.pergunta ? " · " + esc(v.pergunta) : ""}</div>`}
+    <div class="vd">“${esc(v.descricao || "")}”${v.sugestao ? `<br><small>Recomendação: ${esc(v.sugestao)}</small>` : ""}</div>
+    <div class="seg vseg">${SIT_V.map(([k, l]) => `<button type="button" data-vs="${k}" class="${sit === k ? "on" : ""}">${l}</button>`).join("")}</div>
+    ${sit ? `<div class="miss"></div>
+      <label class="f">${sit === "regularizada" ? "Como foi regularizada" : "O que foi verificado"} <span class="req">*</span><textarea data-vc="texto">${esc(v.texto || "")}</textarea></label>
+      ${sit !== "regularizada" ? `<div class="row2">
+        <label class="f">Nova criticidade <span class="hint">(opcional)</span><select data-vc="grav"><option value="">Manter (${esc(v.gravidade || "—")})</option>${GRAV.map((g) => `<option${g === v.grav ? " selected" : ""}>${g}</option>`).join("")}</select></label>
+        <label class="f">Novo prazo (dias) <span class="hint">(opcional)</span><input data-vc="prazo" type="number" min="0" inputmode="numeric" value="${esc(v.prazo ?? "")}"></label></div>` : ""}
+      <label class="f">Foto da verificação <span class="req">*</span></label><div class="photos" data-vfotos></div>` : ""}
+  </div>`;
+}
+function ligarVerif(box){
+  box.querySelectorAll("[data-vi]").forEach((el) => {
+    const v = S.verif[Number(el.dataset.vi)];
+    const falta = () => { const m = el.querySelector(".miss"); if (m) m.textContent = faltaVerif(v).length ? "Falta: " + faltaVerif(v).join(", ") : ""; if (v.item) atualizarGrupo(ITENS.find((x) => x.k === v.item).g); };
+    el.querySelectorAll("[data-vs]").forEach((b) => b.addEventListener("click", () => {
+      v.situacao = v.situacao === b.dataset.vs ? null : b.dataset.vs;
+      aplicarVerifNoItem(v.item); salvar();
+      if (v.item) pintar(v.item); else montarReinsp();
+    }));
+    el.querySelectorAll("[data-vc]").forEach((f) => f.addEventListener(f.tagName === "SELECT" ? "change" : "input", () => { v[f.dataset.vc] = f.value; falta(); salvar(); }));
+    const fb = el.querySelector("[data-vfotos]");
+    if (fb) fotosUI(fb, () => v.fotos || [], (l) => { v.fotos = l; }, `${S.id}_v${v.nc_id}`, () => { salvar(); falta(); });
+    falta();
+  });
+}
+// a resposta da pergunta acompanha a verificação: persiste/parcial → NC mantida (sem OBS nova); todas regularizadas → C
+function aplicarVerifNoItem(k){
+  if (!k) return;
+  const vs = verifsDo(k).map(([v]) => v), r = resp(k);
+  const mant = vs.filter((v) => v.situacao === "persiste" || v.situacao === "parcial");
+  if (mant.length) { r.v = "NC"; r.mantida = true; r.mantidaCod = mant.map((v) => v.codigo).join(", "); return; }
+  if (r.mantida) { r.mantida = false; r.mantidaCod = ""; r.v = undefined; }
+  if (vs.length && vs.every((v) => v.situacao === "regularizada") && !r.v) r.v = "C";
+}
+// fotos de um bloco qualquer (usado na verificação)
+async function fotosUI(box, ler, gravar, prefixo, depois){
+  const ids = ler();
+  const thumbs = await Promise.all(ids.map(async (id) => `<div class="ph"><img alt="" src="${(await fotoGet(id)) || ""}"><button type="button" data-del="${id}" aria-label="Remover foto">×</button></div>`));
+  box.innerHTML = thumbs.join("") + `<label class="addph">📷<span>Câmera</span><input type="file" accept="image/*" capture="environment"></label><label class="addph">🖼️<span>Galeria / arquivo</span><input type="file" accept="image/*" multiple></label>`;
+  box.querySelectorAll("input[type=file]").forEach((inp) => inp.addEventListener("change", async (e) => {
+    const files = [...e.target.files]; if (!files.length) return;
+    const l = [...ler()];
+    for (const file of files) {
+      try { const url = await comprimir(file); const id = `${prefixo}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`; await fotoPut(id, url); l.push(id); }
+      catch { alert("Não foi possível ler a imagem " + file.name + "."); }
+    }
+    gravar(l); depois(); fotosUI(box, ler, gravar, prefixo, depois);
+  }));
+  box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
+    gravar(ler().filter((x) => x !== b.dataset.del)); await fotoDel(b.dataset.del); depois(); fotosUI(box, ler, gravar, prefixo, depois);
+  }));
+}
+function montarReinsp(){
+  const c = $("#reinspCard"); if (!c) return;
+  if (S.base) {
+    const todas = S.verif || [], outras = todas.map((v, i) => [v, i]).filter(([v]) => !v.item), nItem = todas.length - outras.length;
+    c.hidden = false;
+    c.innerHTML = `<h2>🔁 Reinspeção</h2>
+      <p class="hint">Base: <b>${esc(S.base.codigo)}</b> (${dataBR(S.base.data)}) · Local: <b>${esc(S.base.local || "")}</b>. As respostas da LVI anterior aparecem em <span class="ghtxt">cinza</span>: confirme com “Manter” (ou “Manter as respostas C/NA deste tema”) ou responda de novo. Nas NC e CI, escreva o texto de novo (o anterior aparece como referência) e anexe fotos novas.</p>
+      <p class="hint">${todas.length ? `<b>${todas.length} OBS em aberto neste local</b> para verificar${nItem ? ` (${nItem} dentro das perguntas da LV)` : ""}. Para cada uma, marque Regularizada, Persiste ou Parcial, descreva e anexe foto.` : "Nenhuma OBS em aberto neste local."}</p>
+      ${outras.length ? `<h3 class="sub">OBS em aberto fora das perguntas da LV (registros avulsos)</h3>${outras.map(([v, i]) => htmlVerif(v, i)).join("")}` : ""}`;
+    ligarVerif(c);
+  } else if (SUG_BASE && !S.final) {
+    c.hidden = false;
+    c.innerHTML = `<h2>🔁 Este local já teve LVI</h2>
+      <p class="hint">Última: <b>${esc(SUG_BASE.codigo)}</b> (${dataBR(SUG_BASE.data)}). Quer fazer esta LVI como <b>reinspeção</b>? As respostas anteriores vêm em cinza para confirmar e as OBS em aberto do local aparecem para verificar se foram regularizadas.</p>
+      <div class="row"><button class="btn sm" type="button" id="btnReinsp">Fazer como reinspeção</button><button class="btn sec sm" type="button" id="btnReinspNao">Não, LVI nova</button></div>`;
+    $("#btnReinsp").onclick = () => abrirReinspecao(SUG_BASE.id);
+    $("#btnReinspNao").onclick = () => { SUG_BASE = null; montarReinsp(); };
+  } else c.hidden = true;
+}
+async function sugerirReinspecao(){
+  SUG_BASE = null; montarReinsp();
+  if (!sb || !navigator.onLine || !PERFIL || S.base || S.final || !vazio(S)) return;
+  const local = valorPonto(); if (!local) return;
+  try {
+    const { data } = await sb.from("lvs").select("id,codigo,data").eq("local", local).eq("tipo", "LV").eq("teste", MODO_TESTE).eq("importada", false).order("data", { ascending: false }).limit(1);
+    if (data?.[0] && valorPonto() === local && !S.base) { SUG_BASE = data[0]; montarReinsp(); }
+  } catch {}
+}
+async function abrirReinspecao(baseId){
+  const limpar = () => history.replaceState(null, "", location.pathname);
+  if (!sb || !navigator.onLine) { alert("Para iniciar a reinspeção é preciso internet: o app busca a LVI anterior e as OBS em aberto do local. Depois de aberta, ela pode ser preenchida sem internet."); limpar(); return; }
+  if (S.final && !S.editando && !S.final.sync?.ok) { alert("Há uma LV concluída neste aparelho que ainda não foi enviada. Envie-a antes de iniciar a reinspeção."); limpar(); return; }
+  $("#saved").textContent = "carregando a LVI anterior…";
+  try {
+    const { data: base, error } = await sb.from("lvs").select("*").eq("id", baseId).maybeSingle();
+    if (error) throw error; if (!base) throw new Error("LVI não encontrada.");
+    if (base.tipo !== "LV" || base.importada) throw new Error("a reinspeção parte de uma LVI feita no app (não das 32 antigas nem de registros avulsos).");
+    if (!!base.teste !== MODO_TESTE) throw new Error(base.teste ? "a LVI escolhida é de teste: ligue o modo teste." : "a LVI escolhida é real: desligue o modo teste.");
+    const { data: abertas, error: e2 } = await sb.from("vw_nao_conformidades")
+      .select("id,codigo,codigo_lv,lv_id,data,item,pergunta,grupo,descricao,sugestao,gravidade,prazo_limite,status,tipo,tipo_inspecao,importada")
+      .eq("local", base.local).eq("teste", MODO_TESTE).eq("tipo", "NC").in("status", ST_ABERTA).order("data");
+    if (e2) throw e2;
+    const { data: daBase } = await sb.from("nao_conformidades").select("id,item,status").eq("lv_id", base.id);
+    const ids = [...new Set((abertas || []).map((x) => x.lv_id))];
+    const { data: mods } = ids.length ? await sb.from("lvs").select("id,modelo").in("id", ids) : { data: [] };
+    const modelo = Object.fromEntries((mods || []).map((x) => [x.id, x.modelo]));
+    const mapa = (item, mod) => mod === "LVI-SET-001" ? ({ "2.3": "2.4", "9.3": "9.4" }[item] || item) : item;   // "Outros" mudou de número no modelo 002
+    if (!S.final && !vazio(S)) guardarAtual();
+    if (S.final) await descartarAtualConcluida();
+    const novo = novoEstado();
+    const atv = MODEL.atividades.includes(base.atividade), pto = MODEL.pontos.some((x) => x.nome === base.local && x.lote === base.projeto_id);
+    Object.assign(novo.h, { projeto: base.projeto_id, executora: base.executora,
+      atividade: atv ? base.atividade : "__outra", atividade_outra: atv ? "" : (base.atividade || ""),
+      ponto: pto ? base.local : "__outro", ponto_outro: pto ? "" : (base.local || ""), km: base.km || "", resp: base.encarregado || "" });
+    novo.r = {}; novo.g = {};
+    for (const x of base.respostas || []) {
+      if (!x.resposta) continue;
+      const k = mapa(x.item, base.modelo); const nc = (daBase || []).find((n) => n.item === x.item);
+      novo.g[k] = { v: x.resposta, desc: x.descricao || "", sug: x.sugestao || "", acoes: x.acoes || "", grav: x.gravidade || "", nc_id: nc?.id || null, nc_status: nc?.status || null };
+    }
+    novo.base = { id: base.id, codigo: base.codigo, data: base.data, local: base.local };
+    novo.verif = (abertas || []).map((x) => {
+      const k = x.tipo_inspecao === "LV" && !x.importada ? mapa(x.item, modelo[x.lv_id]) : null;
+      return { nc_id: x.id, codigo: x.codigo, lv_codigo: x.codigo_lv, data: x.data, item: k && ITENS.some((i) => i.k === k) ? k : null,
+        pergunta: x.pergunta, grupo: x.grupo, descricao: x.descricao, sugestao: x.sugestao, gravidade: x.gravidade, status: x.status,
+        prazo_limite: x.prazo_limite, situacao: null, texto: "", fotos: [], grav: "", prazo: "" };
+    });
+    novo.alterado = new Date().toISOString();
+    S = novo; ls.set(STORE_KEY, S); limpar(); location.reload();
+  } catch (e) {
+    alert("Não foi possível iniciar a reinspeção: " + (e.message || e));
+    limpar(); $("#saved").textContent = "";
+  }
 }
 
 /* ---------- finalizar ---------- */
@@ -1013,6 +1225,8 @@ function validar(){
   const semResp = ITENS.filter((i) => !S.r[i.k]?.v).map((i) => i.k);
   if (semResp.length) e.push({ t: `${semResp.length} pergunta${semResp.length > 1 ? "s" : ""} sem resposta: ${semResp.slice(0,12).join(", ")}${semResp.length > 12 ? "…" : ""}`, k: semResp[0] });
   ITENS.forEach((i) => { const f = faltando(i.k); if (f.length) e.push({ t: `Item ${i.k} (${S.r[i.k].v}): falta ${f.join(", ")}`, k: i.k }); });
+  (S.verif || []).forEach((v) => { const f = faltaVerif(v); if (f.length) e.push({ t: `Verificação da OBS ${v.codigo}: falta ${f.join(", ")}`, k: v.item || "reinsp" }); });
+  if (S.g && semResp.length) e.push({ t: "Reinspeção: as respostas em cinza (da LVI anterior) só contam depois de confirmadas com “Manter” ou respondidas de novo.", k: semResp[0] });
   return e;
 }
 let mostrarFaltas = false;
@@ -1022,6 +1236,7 @@ function marcarSemResposta(){
 function irPara(k){
   $("#modal").classList.remove("open");
   if (k === "cab") { $("#cab").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (k === "reinsp") { $("#reinspCard").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   const it = ITENS.find((i) => i.k === k); if (!it) return;
   const det = document.querySelector(`details[data-g="${it.g}"]`); if (det) det.open = true;
   const q = document.getElementById("q" + k.replace(".","_"));
@@ -1122,7 +1337,7 @@ function baixar(blob, nome){
 }
 /* Volta ao painel. Se a LV já está no banco, limpa o aparelho para a próxima começar em branco. */
 async function voltarPainel(){
-  if (S.final && !S.final.sync?.ok && !confirm("Esta LV ainda NÃO foi enviada ao banco de dados. Ela continua salva neste aparelho e pode ser enviada depois, abrindo “Aplicar nova LV” de novo. Voltar ao painel mesmo assim?")) return;
+  if (S.final && !S.final.sync?.ok && !confirm("Esta LV ainda NÃO foi enviada ao banco de dados. Ele continua salvo neste aparelho e pode ser enviado depois, abrindo “Aplicar nova LV” de novo. Voltar ao painel mesmo assim?")) return;
   if (S.final?.sync?.ok && !S.editando) { for (const id of fotosDe(S)) await fotoDel(id); S = novoEstado(); ls.set(STORE_KEY, S); }
   location.href = "index.html?v=" + Date.now();
 }
@@ -1138,8 +1353,9 @@ async function novaLV(){
 /* ---------- rascunhos ---------- */
 function rascunhos(){ return ls.get(DRAFTS_KEY) || []; }
 // vazia = nada além do padrão (todas NA, sem textos nem fotos)
-function vazio(st){ return !st || (!Object.values(st.r || {}).some((r) => (r.v && r.v !== "NA") || r.desc?.trim() || r.sug?.trim() || r.fotos?.length || r.fotos2?.length) && !st.h.obs?.trim() && !st.h.atividade && !st.h.ponto && !st.h.km && !st.h.resp); }
-function fotosDe(st){ return Object.values(st.r || {}).flatMap((r) => [...(r.fotos || []), ...(r.fotos2 || [])]); }
+function vazio(st){ if (st?.base) return false; return !st || (!Object.values(st.r || {}).some((r) => (r.v && r.v !== "NA") || r.desc?.trim() || r.sug?.trim() || r.fotos?.length || r.fotos2?.length) && !st.h.obs?.trim() && !st.h.atividade && !st.h.ponto && !st.h.km && !st.h.resp); }
+function fotosDe(st){ return (st.verif || []).flatMap((v) => v.fotos || []).concat(fotosDeR(st)); }
+function fotosDeR(st){ return Object.values(st.r || {}).flatMap((r) => [...(r.fotos || []), ...(r.fotos2 || [])]); }
 function resumo(st){
   const n = Object.values(st.r || {}).filter((r) => r.v).length;
   const local = st.h.ponto === "__outro" ? st.h.ponto_outro : st.h.ponto;
@@ -1332,6 +1548,7 @@ function aplicarPerfil(){
   aplicarTrava();
   if (new URLSearchParams(location.search).get("editar")) abrirParaEdicao(new URLSearchParams(location.search).get("editar"));
   else if (new URLSearchParams(location.search).get("lote")) abrirLote();
+  else if (new URLSearchParams(location.search).get("reinspecao")) abrirReinspecao(new URLSearchParams(location.search).get("reinspecao"));
   else sincronizarPendente();
 }
 $("#loginForm").addEventListener("submit", async (e) => {
@@ -1441,12 +1658,22 @@ async function dadosWord(codigo){
     const r = S.r[it.k] || {};
     grupos[it.g].itens.push({ item: it.k, pergunta: it.t, resposta: r.v, descricao: r.desc, sugestao: r.sug, acoes: r.acoes, gravidade: r.grav,
       prazo: r.v === "NC" && r.prazo ? `${dataBR(somaDias(S.h.data, r.prazo))} (${r.prazo} dias)` : "",
-      fotos: (r.v === "NC" || r.v === "CI") ? await imgs(r.fotos) : [], fotos_correcao: r.v === "CI" ? await imgs(r.fotos2) : [] });
+      fotos: (r.v === "NC" || r.v === "CI" || okOutros(it.k, r)) ? await imgs(r.fotos) : [], fotos_correcao: r.v === "CI" ? await imgs(r.fotos2) : [],
+      conforme_desc: okOutros(it.k, r) ? r.desc : null, mantida: r.mantida ? (r.mantidaCod || "") : null });
   }
   return { codigo, modelo: MODEL.modelo,
     campos: [["Projeto", nomeProjeto()],["Executora", S.h.executora],["Frente / Atividade", valorAtividade()],["Local", valorPonto()],
              ["Km", S.h.km || "—"],["Data", dataBR(S.h.data)],["Hora", S.h.hora || "—"],["Inspetor", S.h.inspetor],["Encarregado", S.h.resp || "—"],["Coordenada", coord]],
-    cont: c, conf: fmtPct(conformidade(c)), total: ITENS.length, grupos, obs: S.h.obs };
+    cont: c, conf: fmtPct(conformidade(c)), total: ITENS.length, grupos, obs: S.h.obs,
+    base: S.base?.codigo || null,
+    verificacoes: await Promise.all(verifsPdf().map(async (v) => ({ ...v, fotos: await imgs(v.fotos) }))) };
+}
+// verificações para PDF/Word: as feitas agora (reinspeção) ou o retrato guardado (edição de uma reinspeção)
+function verifsPdf(){
+  const SITR = { regularizada: 1, persiste: 1, parcial: 1 };
+  if (S.verif?.length) return S.verif.filter((v) => SITR[v.situacao]).map((v) => ({ item: v.item, codigo: v.codigo, descricao: v.descricao, status: v.status,
+    prazo: v.prazo_limite ? dataBR(v.prazo_limite) : "", situacao: v.situacao, texto: v.texto, fotos: v.fotos || [] }));
+  return (S.verifSnap || []).map((v) => ({ item: v.item, codigo: v.codigo, descricao: v.descricao, status: v.status, prazo: v.prazo_anterior ? dataBR(v.prazo_anterior) : "", situacao: v.situacao, texto: v.texto, fotos: [] }));
 }
 async function baixarWord(btn){
   if (!S.final) return;
@@ -1472,13 +1699,24 @@ function montarPayload(pdfPath, caminho){
   const fts = (ids) => (ids || []).map((id) => caminho[id]).filter(Boolean);
   const num = (v) => (v === "" || v == null || isNaN(Number(v))) ? null : Number(v);
   const pad = (k) => k.split(".").map((x) => x.padStart(2, "0")).join(".");
-  const respostas = ITENS.map((i) => { const r = S.r[i.k] || {}; return {
+  const respostas = ITENS.map((i) => { const r = S.r[i.k] || {};
+    const mant = r.mantida ? verifsDo(i.k).map(([v]) => v).filter((v) => v.situacao === "persiste" || v.situacao === "parcial") : [];
+    return {
     item: i.k, grupo_num: i.g + 1, grupo: i.grupo, pergunta: i.t, resposta: r.v || null,
-    descricao: r.desc || null, sugestao: r.sug || null, acoes: r.acoes || null,
-    gravidade: r.grav || null, prazo_dias: num(r.prazo), fotos: fts(r.fotos), fotos_correcao: fts(r.fotos2) }; });
-  const ncs = respostas.filter((x) => x.resposta === "NC" || x.resposta === "CI").map((x) => ({
+    descricao: r.mantida ? (mant.map((v) => v.texto).filter(Boolean).join(" / ") || null) : (r.desc || null),
+    sugestao: r.mantida ? null : (r.sug || null), acoes: r.acoes || null,
+    gravidade: r.mantida ? null : (r.grav || null), prazo_dias: r.mantida ? null : num(r.prazo), fotos: fts(r.fotos), fotos_correcao: fts(r.fotos2),
+    ...(r.mantida ? { obs_mantida: mant.length ? mant.map((v) => v.codigo) : String(r.mantidaCod || "").split(", ").filter(Boolean) } : {}) }; });
+  const ncs = respostas.filter((x) => (x.resposta === "NC" || x.resposta === "CI") && !x.obs_mantida).map((x) => ({
     ...x, tipo: x.resposta, codigo: `${S.final.codigo}-${pad(x.item)}`,
-    prazo_limite: x.resposta === "NC" && x.prazo_dias != null ? somaDias(S.h.data, x.prazo_dias) : null }));
+    prazo_limite: x.resposta === "NC" && x.prazo_dias != null ? somaDias(S.h.data, x.prazo_dias) : null,
+    // reinspeção: NC de novo num item que tinha OBS (já encerrada) na LVI anterior = reincidência
+    reincidente_de: x.resposta === "NC" && S.g?.[x.item]?.v === "NC" && S.g[x.item].nc_id && !verifsDo(x.item).length ? S.g[x.item].nc_id : null }));
+  const verificacoes = (S.verif || []).filter((v) => v.situacao).map((v) => ({
+    nc_id: v.nc_id, codigo: v.codigo, item: v.item, descricao: v.descricao, status: v.status, prazo_anterior: v.prazo_limite,
+    situacao: v.situacao, texto: v.texto || "", anexos: fts(v.fotos),
+    gravidade: v.situacao !== "regularizada" && v.grav ? v.grav : null,
+    prazo_limite: v.situacao !== "regularizada" && v.prazo !== "" && v.prazo != null ? somaDias(S.h.data, v.prazo) : null }));
   return {
     id: S.id, tipo: "LV", teste: MODO_TESTE, codigo: S.final.codigo, numero: S.final.num, ordem: S.final.n, modelo: MODEL.modelo,
     projeto_id: S.h.projeto, projeto: nomeProjeto(), executora: S.h.executora,
@@ -1486,7 +1724,8 @@ function montarPayload(pdfPath, caminho){
     data: S.h.data, hora: S.h.hora || null, inspetor: S.h.inspetor,
     lat: S.h.lat, lon: S.h.lon, gps_fonte: S.h.gpsFonte || null, obs: S.h.obs || null,
     qtd_c: c.C, qtd_ci: c.CI, qtd_nc: c.NC, qtd_na: c.NA, conformidade: pc == null ? null : Number(pc.toFixed(1)),
-    respostas, ncs, pdf_path: pdfPath, concluida_em: S.final.em };
+    respostas, ncs, pdf_path: pdfPath, concluida_em: S.final.em,
+    base_lv_id: S.base?.id || null, verificacoes };
 }
 function msgErro(e){
   const m = e?.message || String(e);
@@ -1557,6 +1796,7 @@ async function abrirParaEdicao(id){
       if (x.acoes) o.acoes = x.acoes;
       if (x.gravidade) o.grav = x.gravidade;
       if (x.prazo_dias != null) o.prazo = String(x.prazo_dias);
+      if (x.obs_mantida) { o.mantida = true; o.mantidaCod = [].concat(x.obs_mantida).join(", "); }
       for (const [campo, lista] of [["fotos", x.fotos], ["fotos2", x.fotos_correcao]]) {
         if (!lista?.length) continue;
         o[campo] = [];
@@ -1579,6 +1819,7 @@ async function abrirParaEdicao(id){
       r,
       final: { n: lv.ordem, num: lv.numero, codigo: lv.codigo, em: lv.concluida_em, dono: lv.usuario_id, sync: { ok: true, em: lv.atualizada_em } },
       editando: true,
+      ...(lv.base_lv_id ? { baseId: lv.base_lv_id, verifSnap: lv.verificacoes || [] } : {}),
       alterado: new Date().toISOString()
     };
     ls.set(STORE_KEY, S);
@@ -1664,6 +1905,38 @@ async function gerarPDF(codigo){
     if (legenda) { font(6.5, "normal", [140,140,145]); pdf.text(legenda, x, yy + ih + 3); }
   };
 
+  // Rev7 · Reinspeção: a verificação de cada OBS sai junto da pergunta dela; as dos registros avulsos (sem pergunta) saem num quadro antes dos temas
+  const vpdf = verifsPdf();
+  const SITP = { regularizada: ["Regularizada", [27,127,59], [227,244,230]], persiste: ["Persiste", [198,40,40], [253,226,225]], parcial: ["Parcial", [138,90,0], [255,241,204]] };
+  const cartaoVerif = async (v) => {
+      const [rot, cor, fundo] = SITP[v.situacao];
+      const temFoto = v.fotos?.length > 0, fx = M + 3, fw = 40, fh = 30;
+      const tx = temFoto ? fx + fw + 5 : M + 4, tw = W - M - 3 - tx;
+      const la = linhas(`Antes: ${v.status}${v.prazo ? " · prazo " + v.prazo : ""} — ${v.descricao || ""}`, tw, 8), lt = linhas(v.texto || "", tw, 8.5);
+      const hCard = Math.max(12 + la.length * LH(8) + 1 + lt.length * LH(8.5), temFoto ? fh + 6 : 0) + 2;
+      garante(hCard + 2);
+      const y0 = y + 1.5;
+      pdf.setDrawColor(221,221,224); pdf.setLineWidth(0.25); pdf.rect(M, y0, CW, hCard);
+      pdf.setFillColor(...cor); pdf.rect(M, y0, 1.2, hCard, "F");
+      if (temFoto) await fotoBox(v.fotos, fx, y0 + 3, fw, fh, "Verificação");
+      let yy = y0 + 5.5;
+      font(9, "bold"); pdf.text(v.codigo, tx, yy);
+      font(8, "bold"); const rw = pdf.getTextWidth(rot) + 4; pdf.setFillColor(...fundo); pdf.roundedRect(W - M - rw - 2, yy - 3.4, rw, 4.8, 0.8, 0.8, "F"); font(8, "bold", cor); pdf.text(rot, W - M - rw, yy);
+      yy += 4.5; font(8, "normal", [110,110,115]); pdf.text(la, tx, yy); yy += la.length * LH(8) + 1;
+      font(8.5); pdf.text(lt, tx, yy);
+      y = y0 + hCard + 1;
+  };
+  const vSemItem = vpdf.filter((v) => !v.item || !ITENS.some((i) => i.k === v.item));
+  if (vpdf.length) {
+    garante(16);
+    pdf.setDrawColor(29,29,31); pdf.setLineWidth(0.5); pdf.line(M, y, W - M, y); y += 5;
+    font(10.5, "bold"); pdf.text(vSemItem.length ? "Verificação das OBS de registros avulsos" : "Reinspeção", M, y);
+    font(8, "normal", [140,140,145]); pdf.text(`reinspeção${S.base?.codigo ? " da " + S.base.codigo : ""} · ${vpdf.length} OBS verificada${vpdf.length === 1 ? "" : "s"}${vpdf.length > vSemItem.length ? " (as das perguntas aparecem junto de cada pergunta)" : ""}`, M, y + 4.5);
+    y += 7;
+    for (const v of vSemItem) await cartaoVerif(v);
+    y += 4;
+  }
+
   for (let gi = 0; gi < MODEL.grupos.length; gi++) {
     const [g] = MODEL.grupos[gi]; const its = ITENS.filter((i) => i.g === gi);
     const cg = { C:0, NC:0, NA:0, CI:0 }; its.forEach((i) => cg[S.r[i.k].v]++);
@@ -1673,7 +1946,14 @@ async function gerarPDF(codigo){
     y += 5; pdf.setDrawColor(29,29,31); pdf.setLineWidth(0.4); pdf.line(M, y, W - M, y); y += 1;
     for (const it of its) {
       const r = S.r[it.k];
-      if (r.v === "NC" || r.v === "CI") {
+      if (r.mantida) {
+        const l = linhas(`${it.t}  —  OBS mantida: ${r.mantidaCod || ""} (verificação logo abaixo)`, CW - 26, 8.5); const h = l.length * LH(8.5) + 2.2;
+        garante(h);
+        font(8, "normal", [140,140,145]); pdf.text(it.k, M, y + 3.6);
+        font(8.5); pdf.text(l, M + 9, y + 3.6);
+        pill("NC", W - M - 11, y + 3.6);
+        y += h; pdf.setDrawColor(236,236,238); pdf.setLineWidth(0.2); pdf.line(M, y, W - M, y);
+      } else if (r.v === "NC" || r.v === "CI") {
         const temFoto = r.v === "NC" ? r.fotos?.length : true;
         const fx = M + 3, fw = 48, fh = 36;
         const tx = (r.v === "NC" && temFoto) ? fx + fw + 5 : M + 4; const tw = W - M - 3 - tx - 12;
@@ -1713,6 +1993,24 @@ async function gerarPDF(codigo){
           await fotoBox(r.fotos, tx, yy + 2.5, pw, fh * 0.75, ""); await fotoBox(r.fotos2, tx + pw + 4, yy + 2.5, pw, fh * 0.75, "");
         }
         y = y0 + hCard + 1;
+      } else if (okOutros(it.k, r) && r.desc?.trim()) {
+        const temFoto = r.fotos?.length > 0, fx = M + 3, fw = 40, fh = 30;
+        const tx = temFoto ? fx + fw + 5 : M + 4, tw = W - M - 3 - tx - 12;
+        const lt = linhas(it.t, tw, 8.5), ld = linhas(r.desc, tw, 8.5);
+        const hCard = Math.max(10 + lt.length * LH(8.5) + 3.5 + ld.length * LH(8.5) + 2, temFoto ? fh + 7 : 0) + 2;
+        garante(hCard + 2);
+        const y0 = y + 1.5;
+        pdf.setDrawColor(221,221,224); pdf.setLineWidth(0.25); pdf.rect(M, y0, CW, hCard);
+        pdf.setFillColor(27,127,59); pdf.rect(M, y0, 1.2, hCard, "F");
+        if (temFoto) await fotoBox(r.fotos, fx, y0 + 3, fw, fh, `Foto ${it.k}`);
+        let yy = y0 + 5.5;
+        font(9.5, "bold", [27,110,45]); pdf.text("Item conforme", tx, yy); const tw0 = pdf.getTextWidth("Item conforme");
+        font(8, "normal", [110,110,115]); pdf.text(`Item ${it.k}`, tx + tw0 + 3, yy);
+        pill("C", W - M - 13, yy); yy += 4.5;
+        font(8.5, "italic", [85,85,90]); pdf.text(lt, tx, yy); yy += lt.length * LH(8.5) + 1;
+        font(6.5, "bold", [140,140,145]); pdf.text("O QUE ESTAVA CONFORME", tx, yy); yy += 3.5;
+        font(8.5); pdf.text(ld, tx, yy);
+        y = y0 + hCard + 1;
       } else {
         const l = linhas(it.t, CW - 26, 8.5); const h = l.length * LH(8.5) + 2.2;
         garante(h);
@@ -1721,6 +2019,7 @@ async function gerarPDF(codigo){
         pill(r.v, W - M - 11, y + 3.6);
         y += h; pdf.setDrawColor(236,236,238); pdf.setLineWidth(0.2); pdf.line(M, y, W - M, y);
       }
+      for (const v of vpdf.filter((x) => x.item === it.k)) await cartaoVerif(v);
     }
     y += 4;
   }
@@ -1737,6 +2036,7 @@ async function gerarPDF(codigo){
 /* ---------- início ---------- */
 montarCabecalho();
 montarGrupos();
+montarReinsp();
 atualizarBarra();
 $("#btnFinalizar").addEventListener("click", abrirFinalizar);
 $("#btnRascunho").addEventListener("click", abrirRascunho);
